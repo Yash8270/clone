@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { prefetchSchoolByPath, prefetchAllSchoolRoutes, notifyRouteTransitionStart } from '../utils/schoolPrefetch';
 
 const CA = 'https://customer-assets-v7afamib.emergentagent.net/job_fb8cd4bf-3b7a-429f-a2a5-3e03f993cb50/artifacts';
 const CA_OLD = 'https://customer-assets.emergentagent.com/job_fb8cd4bf-3b7a-429f-a2a5-3e03f993cb50/artifacts';
@@ -11,7 +12,7 @@ export const MEGA_MENU = [
   {
     eyebrow: 'For Schools', title: 'Robotics', accent: '#D63031',
     items: [
-      { label: 'Pre-School', sub: 'Play + explore · Ages 3–5', to: '/school/robotics/pre-school', img: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=240&q=60' },
+      { label: 'Pre-School', sub: 'STEM Preschool · Ages 3–5', to: '/school/stem-preschool', img: '/franchise/hero-kid.webp' },
       { label: 'Robotics & AI Program', sub: 'Grade 1–8 · Turnkey Robotics & AI Lab', to: '/school/robotics-ai-lab-for-schools-turnkey-solution/', img: 'https://customer-assets.emergentagent.com/job_2a8df49e-1feb-4d6f-a87f-46645bc0c91f/artifacts/4y2zbq59_Robotics.gif' },
       { label: 'Advance Robotics Program', sub: 'Grades 3–10 · Motion, Sensors & AI', to: '/school/advance-robotics-and-ai-curriculum-books-with-kits-for-grades-3-to-10', img: '/school/advance/advance_curriculum_cover.webp' },
       { label: 'After-School Robo Club', sub: 'Ages 3–16 · In-School Innovation Center', to: '/school/after-school-robo-club-robotics-ai-stem-learning-center', img: '/school/afterschool/asc_page_1.webp' },
@@ -25,6 +26,7 @@ export const MEGA_MENU = [
       { label: 'CBSE — Future Skills', sub: '4-in-1 · ICT · Coding · AI · Robotics · Grades 1-8', to: '/school/cbse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8', img: FS_HERO },
       { label: 'CBSE — Computational Thinking & AI', sub: 'CBSE Acad-15/2026 elective · Grades 3-8', to: '/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8', img: `${CA}/v94lyklh_WhatsApp%20Image%202026-09-17%20at%2012.42.49.jpeg` },
       { label: 'Composite Skill Lab (CSL)', sub: 'CBSE Skill-75 · Grades 6–10 Multi-Skill', to: '/school/composite-skill-lab-cbse-skill-education-grades-6-to-10', img: '/school/composite/csl_page_1.webp' },
+      { label: 'Atal Tinkering Lab (ATL)', sub: 'Grades 6–12 · 11-Pillar Servicing & Curriculum', to: '/school/atal-tinkering-lab-atl-servicing-curriculum-and-support', img: '/school/afterschool/asc_page_6.webp' },
       { label: 'Entrepreneurship Bootcamp', sub: 'Ages 3–16 · Real Money & Business Skills', to: '/school/entrepreneurship-and-financial-literacy-bootcamp-for-schools', img: '/school/entrepreneurship/ent_page_1.webp' },
     ],
   },
@@ -40,7 +42,15 @@ export const MEGA_MENU = [
 ];
 
 const MegaItem = ({ it, onPick }) => (
-  <Link to={it.to} onClick={onPick} className="group flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50 transition-colors" data-testid={`mega-item-${it.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+  <Link
+    to={it.to}
+    onClick={() => { notifyRouteTransitionStart(); onPick(); }}
+    onMouseEnter={() => prefetchSchoolByPath(it.to)}
+    onTouchStart={() => prefetchSchoolByPath(it.to)}
+    onFocus={() => prefetchSchoolByPath(it.to)}
+    className="group flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50 transition-colors"
+    data-testid={`mega-item-${it.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+  >
     <span className="w-16 h-12 flex-shrink-0 rounded-lg overflow-hidden bg-slate-100 ring-1 ring-slate-200">
       <img src={it.img} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
     </span>
@@ -64,6 +74,7 @@ export const OfferingsMegaMenu = ({ className = '', testId = 'nav-link-offerings
 
   const show = () => {
     clearTimeout(timer.current);
+    prefetchAllSchoolRoutes();
     if (ref.current) setTop(ref.current.getBoundingClientRect().bottom + 10);
     setOpen(true);
   };
