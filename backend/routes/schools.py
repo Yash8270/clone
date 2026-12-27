@@ -27,6 +27,28 @@ from .shared import (
 from .notifications import send_whatsapp_notification
 from .expenses import transform_tracking_url, fetch_po_data, fetch_vendor_products, match_vendor_product, VENDOR_PUBLIC_API
 from .payments import clear_payment_cache
+try:
+    from utils.school_offering_sync import (
+        normalize_phone_key,
+        normalize_school_name,
+        inquiries_belong_to_same_school,
+        merge_unique_strings,
+        build_offering_request_entry,
+        merge_offerings_into_doc,
+        merge_two_school_inquiries,
+        pick_primary_cross_stage_parent,
+    )
+except ImportError:
+    from ..utils.school_offering_sync import (
+        normalize_phone_key,
+        normalize_school_name,
+        inquiries_belong_to_same_school,
+        merge_unique_strings,
+        build_offering_request_entry,
+        merge_offerings_into_doc,
+        merge_two_school_inquiries,
+        pick_primary_cross_stage_parent,
+    )
 
 router = APIRouter()
 
@@ -103,6 +125,9 @@ class SchoolInquiry(BaseModel):
     book_samples_given: str = ""
     book_samples_qty: Optional[int] = None
     personalized_email_sent: Optional[bool] = None
+    offering_requests: List[dict] = []
+    last_offering_added_at: Optional[str] = None
+    merged_into: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -141,6 +166,8 @@ class SchoolInquiryCreate(BaseModel):
     book_samples_given: str = ""
     book_samples_qty: Optional[int] = None
     send_personalized_email: bool = False
+    force_new_lead: bool = False
+    offering_requests: Optional[List[dict]] = None
 
 class SchoolInquiryUpdate(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -185,7 +212,10 @@ class SchoolInquiryUpdate(BaseModel):
     onboarding_data: Optional[dict] = None
     proposal_data: Optional[dict] = None  # Edit Lead / Generate Proposal data
     selected_offerings: Optional[list] = None
+    support_needed: Optional[list] = None
     programs_interested: Optional[list] = None
+    offering_requests: Optional[List[dict]] = None
+    last_offering_added_at: Optional[str] = None
     # Lost reason
     lost_reason: Optional[str] = None
     lead_value: Optional[float] = None  # Value of lost lead/customer
@@ -331,33 +361,138 @@ async def _sync_school_to_telecalling(
 @router.post("/schools/inquiry", response_model=SchoolInquiry)
 async def create_school_inquiry(data: SchoolInquiryCreate):
     inquiry = SchoolInquiry(**data.model_dump())
-    
+
     # Handle assignment based on assign_option
     assign_option = getattr(data, 'assign_option', None) or 'admin'
     added_by = getattr(data, 'added_by', None)
     added_by_name = getattr(data, 'added_by_name', None)
-    
+
     if assign_option == 'self' and added_by:
-        # Assign to the user who created it
         inquiry.assigned_to = added_by
         inquiry.assigned_to_name = added_by_name or ''
     elif not data.assigned_to:
-        # Auto-assign to B2B Sales team user (round-robin, prefer same city)
         assigned = await auto_assign_lead('school', data.location or '', 'offline')
         if assigned and assigned.get('user_id'):
             inquiry.assigned_to = assigned['user_id']
             inquiry.assigned_to_name = assigned.get('user_name', '')
-    
-    # Store added_by info
+
+    inquiry_dict = inquiry.model_dump()
     if added_by:
-        inquiry_dict = inquiry.model_dump()
         inquiry_dict['added_by'] = added_by
         inquiry_dict['added_by_name'] = added_by_name
-    else:
-        inquiry_dict = inquiry.model_dump()
-    
-    inquiry_dict['created_at'] = inquiry_dict['created_at'].isoformat()
-    inquiry_dict['updated_at'] = inquiry_dict['updated_at'].isoformat()
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    inquiry_dict['created_at'] = now_iso
+    inquiry_dict['updated_at'] = now_iso
+
+    # Check for existing school records (matching by parent_inquiry_id, phone, or school_name+city)
+    phone_key = normalize_phone_key(data.phone)
+    name_norm = normalize_school_name(data.school_name)
+    or_clauses = []
+    if getattr(data, 'parent_inquiry_id', None):
+        or_clauses.append({"id": data.parent_inquiry_id})
+    if phone_key:
+        or_clauses.append({"phone": {"$regex": re.escape(phone_key)}})
+    if data.school_name and data.school_name.strip():
+        escaped_name = re.escape(data.school_name.strip())
+        or_clauses.append({"school_name": {"$regex": f"^{escaped_name}$", "$options": "i"}})
+
+    same_school_matches = []
+    if or_clauses:
+        candidates = await db.school_inquiries.find(
+            {"status": {"$ne": "archived"}, "$or": or_clauses},
+            {"_id": 0},
+        ).to_list(50)
+        same_school_matches = [
+            c for c in candidates
+            if inquiries_belong_to_same_school(c, inquiry_dict)
+            and (c.get("school_name") or name_norm)
+        ]
+
+    # CASE 1: Same school ALREADY exists on the SAME stage ('new') -> merge offerings cleanly into it
+    incoming_status = inquiry_dict.get("status") or "new"
+    same_stage_matches = [m for m in same_school_matches if (m.get("status") or "new") == incoming_status]
+    if same_stage_matches and not getattr(data, "force_new_lead", False):
+        target_doc = max(
+            same_stage_matches,
+            key=lambda d: str(d.get("updated_at") or d.get("created_at") or ""),
+        )
+        actor_label = added_by_name or data.contact_name or data.source or "Website / CRM"
+        set_fields, activity_entries = merge_offerings_into_doc(
+            target_doc, inquiry_dict, now_iso, actor_name=actor_label
+        )
+        update_ops = {"$set": set_fields}
+        if activity_entries:
+            update_ops["$push"] = {"activity_log": {"$each": activity_entries}}
+        await db.school_inquiries.update_one({"id": target_doc["id"]}, update_ops)
+        updated_doc = await db.school_inquiries.find_one({"id": target_doc["id"]}, {"_id": 0})
+        if updated_doc:
+            await _sync_school_to_telecalling(updated_doc, set_fields)
+            if isinstance(updated_doc.get('created_at'), str):
+                updated_doc['created_at'] = datetime.fromisoformat(updated_doc['created_at'])
+            if isinstance(updated_doc.get('updated_at'), str):
+                updated_doc['updated_at'] = datetime.fromisoformat(updated_doc['updated_at'])
+            return SchoolInquiry(**updated_doc)
+
+    # CASE 2: Same school exists on DIFFERENT stage(s) -> link as Upsell with initial offering_requests entry
+    if same_school_matches:
+        primary_parent = pick_primary_cross_stage_parent(same_school_matches)
+        if primary_parent:
+            if not inquiry_dict.get("parent_inquiry_id"):
+                inquiry_dict["parent_inquiry_id"] = primary_parent["id"]
+                inquiry.parent_inquiry_id = primary_parent["id"]
+            if not inquiry_dict.get("is_upsell"):
+                inquiry_dict["is_upsell"] = True
+                inquiry.is_upsell = True
+            new_labels = merge_unique_strings(
+                data.selected_offerings or [],
+                data.support_needed or [],
+                data.programs_interested or [],
+            )
+            parent_note = (
+                f"New offering selected on stage '{incoming_status}': "
+                f"{', '.join(new_labels) or 'Additional Inquiry'}"
+            )
+            await db.school_inquiries.update_one(
+                {"id": primary_parent["id"]},
+                {
+                    "$set": {"last_offering_added_at": now_iso, "updated_at": now_iso},
+                    "$push": {
+                        "activity_log": {
+                            "type": "cross_stage_offering_added",
+                            "timestamp": now_iso,
+                            "description": parent_note,
+                            "child_inquiry_id": inquiry_dict["id"],
+                            "by": added_by_name or data.source or "Website / CRM",
+                        }
+                    },
+                },
+            )
+
+    # Ensure offering_requests has the initial selection recorded
+    initial_sel = merge_unique_strings(data.selected_offerings or [])
+    initial_sup = merge_unique_strings(data.support_needed or [])
+    initial_prog = merge_unique_strings(data.programs_interested or [])
+    if initial_sel or initial_sup or initial_prog:
+        req_list = getattr(data, "offering_requests", None) or [
+            build_offering_request_entry(
+                offerings=initial_sel,
+                support_needed=initial_sup,
+                programs_interested=initial_prog,
+                source=data.source or "website",
+                contact_name=data.contact_name or "",
+                phone=str(data.phone or ""),
+                stage=incoming_status,
+                notes=data.notes or "",
+                quoted_price=data.quoted_price,
+                requested_at=now_iso,
+                is_upsell=bool(inquiry_dict.get("is_upsell")),
+            )
+        ]
+        inquiry_dict["offering_requests"] = req_list
+        inquiry_dict["last_offering_added_at"] = now_iso
+        inquiry.offering_requests = req_list
+        inquiry.last_offering_added_at = now_iso
 
     # Auto-schedule 4 followup tasks (every 4 weekdays)
     today = datetime.now(timezone.utc).date()
@@ -943,6 +1078,191 @@ async def update_school_inquiry(
     clear_payment_cache(f"school_payment_{inquiry_id}")
     
     return inquiry
+
+
+class AddSchoolOfferingPayload(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    selected_offerings: List[str] = []
+    support_needed: List[str] = []
+    programs_interested: List[str] = []
+    mode: str = "same_stage"  # 'same_stage' | 'new_lead'
+    notes: str = ""
+    quoted_price: Optional[Union[str, int, float]] = None
+
+
+class MergeSchoolInquiryPayload(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    source_id: str
+
+
+@router.post("/schools/inquiry/{inquiry_id}/add-offering")
+async def add_school_offering_endpoint(
+    inquiry_id: str,
+    payload: AddSchoolOfferingPayload,
+    user: dict = Depends(get_current_user),
+):
+    """
+    Add newly selected offering(s) to an existing school inquiry:
+    - mode == 'same_stage': appends onto the current card without duplicating it.
+    - mode == 'new_lead': creates a linked 'new' Upsell lead tracked on New Leads.
+    """
+    if not has_school_permission(user):
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    existing = await db.school_inquiries.find_one({"id": inquiry_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="School inquiry not found")
+    if not await can_access_school(user, existing):
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    sel = merge_unique_strings(payload.selected_offerings)
+    sup = merge_unique_strings(payload.support_needed)
+    prog = merge_unique_strings(payload.programs_interested)
+    if not (sel or sup or prog):
+        raise HTTPException(status_code=400, detail="Please select at least one offering.")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    actor_name = user.get("name") or user.get("email") or "Admin"
+
+    if payload.mode == "new_lead" and (existing.get("status") or "new") != "new":
+        new_id = str(uuid.uuid4())
+        req_entry = build_offering_request_entry(
+            offerings=sel,
+            support_needed=sup,
+            programs_interested=prog,
+            source="upsell",
+            contact_name=existing.get("contact_name") or "",
+            phone=existing.get("phone") or "",
+            stage="new",
+            notes=payload.notes or "",
+            quoted_price=payload.quoted_price,
+            requested_at=now_iso,
+            is_upsell=True,
+        )
+        new_doc = {
+            "id": new_id,
+            "school_name": existing.get("school_name") or "",
+            "contact_name": existing.get("contact_name") or "",
+            "contact_role": existing.get("contact_role") or "",
+            "email": existing.get("email") or "",
+            "phone": existing.get("phone") or "",
+            "location": existing.get("location") or "",
+            "address": existing.get("address") or "",
+            "board": existing.get("board") or "",
+            "student_count": existing.get("student_count") or "",
+            "student_count_tier": existing.get("student_count_tier") or "",
+            "school_size": existing.get("school_size") or "",
+            "status": "new",
+            "source": "upsell",
+            "is_upsell": True,
+            "parent_inquiry_id": existing.get("parent_inquiry_id") or existing.get("id"),
+            "selected_offerings": sel,
+            "support_needed": sup,
+            "programs_interested": prog,
+            "offering_requests": [req_entry],
+            "last_offering_added_at": now_iso,
+            "quoted_price": payload.quoted_price,
+            "notes": payload.notes or "",
+            "comments": [{
+                "id": str(uuid.uuid4()),
+                "text": f"New offering lead created from {existing.get('status')} stage: {', '.join(merge_unique_strings(sel, sup, prog))}",
+                "author": actor_name,
+                "created_at": now_iso,
+            }],
+            "school_contacts": list(existing.get("school_contacts") or []),
+            "assigned_to": existing.get("assigned_to") or user.get("id") or user.get("email") or "",
+            "assigned_to_name": existing.get("assigned_to_name") or actor_name,
+            "added_by": user.get("id") or user.get("email") or "",
+            "added_by_name": actor_name,
+            "created_at": now_iso,
+            "updated_at": now_iso,
+        }
+        await db.school_inquiries.insert_one(new_doc)
+        await db.school_inquiries.update_one(
+            {"id": existing["id"]},
+            {
+                "$set": {"last_offering_added_at": now_iso, "updated_at": now_iso},
+                "$push": {
+                    "activity_log": {
+                        "type": "cross_stage_offering_added",
+                        "timestamp": now_iso,
+                        "description": f"New offering launched in New Leads: {', '.join(merge_unique_strings(sel, sup, prog))}",
+                        "child_inquiry_id": new_id,
+                        "by": actor_name,
+                    }
+                },
+            },
+        )
+        await _sync_school_to_telecalling(new_doc)
+        created = await db.school_inquiries.find_one({"id": new_id}, {"_id": 0})
+        return {"success": True, "mode": "new_lead", "inquiry": created}
+
+    # Default / same_stage: merge into current inquiry cleanly
+    set_fields, activity_entries = merge_offerings_into_doc(
+        existing,
+        {
+            "selected_offerings": sel,
+            "support_needed": sup,
+            "programs_interested": prog,
+            "source": "crm_add_offering",
+            "notes": payload.notes or "",
+            "quoted_price": payload.quoted_price,
+        },
+        now_iso,
+        actor_name=actor_name,
+    )
+    update_ops = {"$set": set_fields}
+    if activity_entries:
+        update_ops["$push"] = {"activity_log": {"$each": activity_entries}}
+    await db.school_inquiries.update_one({"id": inquiry_id}, update_ops)
+    updated = await db.school_inquiries.find_one({"id": inquiry_id}, {"_id": 0})
+    if updated:
+        await _sync_school_to_telecalling(updated, set_fields, user)
+    clear_payment_cache(f"school_payment_{inquiry_id}")
+    return {"success": True, "mode": "same_stage", "inquiry": updated}
+
+
+@router.post("/schools/inquiry/{target_id}/merge")
+async def merge_school_inquiry_endpoint(
+    target_id: str,
+    payload: MergeSchoolInquiryPayload,
+    user: dict = Depends(get_current_user),
+):
+    """Merge a duplicate inquiry (`source_id`) into `target_id`, combining offerings & history."""
+    if not has_school_permission(user):
+        raise HTTPException(status_code=403, detail="Access denied.")
+    source_id = (payload.source_id or "").strip()
+    if not source_id or source_id == target_id:
+        raise HTTPException(status_code=400, detail="Valid different source_id is required.")
+
+    target = await db.school_inquiries.find_one({"id": target_id}, {"_id": 0})
+    source = await db.school_inquiries.find_one({"id": source_id}, {"_id": 0})
+    if not target or not source:
+        raise HTTPException(status_code=404, detail="Target or source inquiry not found.")
+    if not (await can_access_school(user, target) and await can_access_school(user, source)):
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    actor_name = user.get("name") or user.get("email") or "Admin"
+    target_set, act_entries, source_archive = merge_two_school_inquiries(
+        target, source, now_iso, actor_name=actor_name
+    )
+
+    update_ops = {"$set": target_set}
+    if act_entries:
+        update_ops["$push"] = {"activity_log": {"$each": act_entries}}
+    await db.school_inquiries.update_one({"id": target_id}, update_ops)
+    await db.school_inquiries.update_one({"id": source_id}, {"$set": source_archive})
+    await db.school_inquiries.update_many(
+        {"parent_inquiry_id": source_id},
+        {"$set": {"parent_inquiry_id": target_id}},
+    )
+
+    updated = await db.school_inquiries.find_one({"id": target_id}, {"_id": 0})
+    if updated:
+        await _sync_school_to_telecalling(updated, target_set, user)
+    clear_payment_cache(f"school_payment_{target_id}")
+    return {"success": True, "inquiry": updated, "archived_source_id": source_id}
 
 @router.get("/schools/relationship-managers")
 async def get_relationship_managers_endpoint(user: dict = Depends(get_current_user)):
