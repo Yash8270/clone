@@ -22,6 +22,8 @@ import { SchoolTeacherEmpowerment, SchoolProofSections, SchoolGrowthPath, School
 import SchoolBreadcrumbs from '../../components/school/SchoolBreadcrumbs';
 import SchoolRelatedPrograms from '../../components/school/SchoolRelatedPrograms';
 import CurriculumGateModal from '../../components/school/CurriculumGateModal';
+import SchoolFaqSection from '../../components/school/SchoolFaqSection';
+import useSchoolPageSeo from '../../components/school/useSchoolPageSeo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const OLL_LOGO_COLOR =
@@ -29,6 +31,29 @@ const OLL_LOGO_COLOR =
 
 const CANONICAL_PATH =
   '/school/entrepreneurship-and-financial-literacy-bootcamp-for-schools';
+
+const BOOTCAMP_FAQS = [
+  {
+    q: 'What age groups can participate in the Entrepreneurship & Financial Literacy Bootcamp?',
+    a: 'The curriculum is calibrated across three developmental bands for Ages 3–16: Little Money Explorers (Ages 3–7), Young Money Makers (Ages 8–11), and Future Money Leaders (Ages 12–16), with 18 structured modules (12 Financial Literacy + 6 Entrepreneurship) per band.',
+  },
+  {
+    q: 'What practical activities do students actually perform?',
+    a: 'Instead of rote theory, students run mock banks, sort needs vs. wants, design real product prototypes and packaging, set costing and margins, sell at Young Entrepreneurs Marketplace stalls, trade on a virtual stock simulator (NSE/BSE concepts), and pitch startup decks.',
+  },
+  {
+    q: 'What formats can a school choose from?',
+    a: 'Schools can host the bootcamp as a 5–10 day in-school experiential workshop, a summer/winter holiday camp, a weekend club, or a year-round weekly skill curriculum integrated into the timetable.',
+  },
+  {
+    q: 'Who founded this curriculum and why is it trusted across India?',
+    a: 'The program was designed by OLL founder Shreyaan Daga—who started his first business at age 8, interned in stock markets at 13, founded OLL at 15, became the youngest founder funded on Shark Tank India S2, and appeared on KBC Season 16 Hot Seat with Amitabh Bachchan.',
+  },
+  {
+    q: 'Do students receive certification and teacher support?',
+    a: 'Yes. Every school receives STEM.org-accredited curriculum guides, student workbooks, teacher empowerment workshops, and LMS progress tracking.',
+  },
+];
 
 const BROCHURE_PDF_URL =
   'https://drive.google.com/uc?export=download&id=16Siku0iyrHGMsQKWAMizaKPQdjMXGCoJ';
@@ -219,6 +244,34 @@ export default function EntrepreneurshipBootcampLanding() {
   const [activeHeroSlideIdx, setActiveHeroSlideIdx] = useState(0);
   const [previewImage, setPreviewImage] = useState(null);
 
+  useSchoolPageSeo({
+    idPrefix: 'entrepreneurship-bootcamp',
+    canonicalPath: CANONICAL_PATH,
+    title: 'Financial Literacy & Entrepreneurship Bootcamp for Schools · Ages 3–16 | OLL',
+    description:
+      'Experiential Financial Literacy & Entrepreneurship bootcamp for schools (Ages 3–16). Mock banks, stock simulator, product prototyping & startup pitch decks by OLL.',
+    keywords:
+      'financial literacy for school students, entrepreneurship bootcamp schools India, young entrepreneurs marketplace, student stock market simulation, Shreyaan Daga OLL, NEP 2020 life skills',
+    ogTitle: 'Financial Literacy & Entrepreneurship Bootcamp for Schools | OLL',
+    ogDescription:
+      '18-module experiential money management & startup venture bootcamp for Ages 3–7, 8–11 & 12–16. Backed by Shark Tank India & KBC.',
+    ogImage: 'https://oll.co/school/entrepreneurship/ent_page_1.webp',
+    ogImageAlt: 'OLL Financial Literacy and Entrepreneurship Bootcamp for Schools',
+    themeColor: '#D97706',
+    courseSchema: {
+      name: 'Financial Literacy & Entrepreneurship Bootcamp for Schools (Ages 3–16)',
+      description:
+        'Age-calibrated 18-module curriculum (12 Financial Literacy + 6 Entrepreneurship) with mock banks, virtual stock market trading, and startup pitch decks.',
+      educationalLevel: 'Ages 3 to 16 (Pre-K to Grade 10)',
+      teaches: ['Financial Literacy', 'Budgeting & Saving', 'Investing & Stock Markets', 'Product Prototyping', 'Branding & Sales', 'Startup Pitching'],
+    },
+    faqs: BOOTCAMP_FAQS,
+  });
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Auto-rotate hero slider
   useEffect(() => {
     const id = setInterval(() => {
@@ -277,8 +330,8 @@ export default function EntrepreneurshipBootcampLanding() {
 
   const breadcrumbs = [
     { label: 'Home', href: '/' },
-    { label: 'Schools', href: '/school/robotics-ai-lab-for-schools-turnkey-solution/' },
-    { label: 'Entrepreneurship Bootcamp', href: CANONICAL_PATH }
+    { label: 'For Schools', href: '/school-offerings' },
+    { label: 'Entrepreneurship & Fin-Lit Bootcamp' }
   ];
 
   return (
@@ -359,7 +412,11 @@ export default function EntrepreneurshipBootcampLanding() {
 
       {/* ── Visible breadcrumb trail (with top padding to account for fixed floating pill nav) ── */}
       <div style={{ paddingTop: 'clamp(2.5rem, 8vw, 5.5rem)' }}>
-        <SchoolBreadcrumbs items={breadcrumbs} />
+        <SchoolBreadcrumbs
+          items={breadcrumbs}
+          schemaId="bootcamp-breadcrumbs-schema"
+          testid="bootcamp-breadcrumbs"
+        />
       </div>
 
       {/* Hero Section */}
@@ -760,12 +817,12 @@ export default function EntrepreneurshipBootcampLanding() {
 
           {/* Age Tab Selector */}
           <div className="flex justify-center mb-10">
-            <div className="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200 gap-2">
+            <div className="inline-flex flex-wrap justify-center p-1.5 rounded-2xl bg-slate-100 border border-slate-200 gap-2">
               {AGE_BANDS.map((band, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedBand(idx)}
-                  className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                  className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
                     selectedBand === idx
                       ? 'bg-slate-900 text-white shadow-sm'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
@@ -791,12 +848,13 @@ export default function EntrepreneurshipBootcampLanding() {
                     <p className="text-xs sm:text-sm text-slate-500 italic">{b.sub}</p>
                   </div>
 
-                  <a
-                    href="#inquiry"
-                    className="text-xs font-bold px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition"
+                  <button
+                    type="button"
+                    onClick={() => setGateOpen(true)}
+                    className="text-xs font-bold px-4 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer border-none"
                   >
                     Request Full Syllabus PDF →
-                  </a>
+                  </button>
                 </div>
 
                 {/* Projects Showcase */}
@@ -1177,10 +1235,16 @@ export default function EntrepreneurshipBootcampLanding() {
       <SchoolGrowthPath />
       <SchoolDemoCta />
 
-      {/* Cross-linking to related school programs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <SchoolRelatedPrograms current="entrepreneurship-bootcamp" />
-      </div>
+      <SchoolFaqSection
+        faqs={BOOTCAMP_FAQS}
+        title="Financial Literacy & Entrepreneurship FAQs"
+        subtitle="Everything principals ask about age bands, mock simulations, formats, and certification."
+        accentColor="#D97706"
+        accentTint="#FEF3C7"
+        testid="bootcamp-faq"
+      />
+
+      <SchoolRelatedPrograms current="entrepreneurship-bootcamp" theme="light" testid="bootcamp-related-programs" />
 
       {/* Footer */}
       <Footer />
@@ -1240,14 +1304,17 @@ export default function EntrepreneurshipBootcampLanding() {
       )}
 
       {/* Download Curriculum Gate Modal */}
-      {gateOpen && (
-        <CurriculumGateModal
-          onClose={() => setGateOpen(false)}
-          downloadUrl={BROCHURE_PDF_URL}
-          fileName={BROCHURE_NAME}
-          subject="Entrepreneurship & Financial Literacy Bootcamp Brochure"
-        />
-      )}
+      <CurriculumGateModal
+        open={gateOpen}
+        onClose={() => setGateOpen(false)}
+        pdfUrl={BROCHURE_PDF_URL}
+        pdfName={BROCHURE_NAME}
+        title="Entrepreneurship & Financial Literacy Bootcamp Brochure"
+        offering="Entrepreneurship & Financial Literacy Bootcamp (Ages 3-16)"
+        program="Financial Literacy & Entrepreneurship Bootcamp"
+        source="entrepreneurship-bootcamp-gate"
+        testid="bootcamp-curriculum-gate"
+      />
 
       {/* ── Mobile-only sticky bottom CTA (thumb-reachable) ─────────── */}
       <div className="icse-mobile-cta" data-testid="bootcamp-mobile-cta">

@@ -19,6 +19,8 @@ import { SchoolTeacherEmpowerment, SchoolProofSections, SchoolGrowthPath, School
 import SchoolBreadcrumbs from '../../components/school/SchoolBreadcrumbs';
 import SchoolRelatedPrograms from '../../components/school/SchoolRelatedPrograms';
 import CurriculumGateModal from '../../components/school/CurriculumGateModal';
+import SchoolFaqSection from '../../components/school/SchoolFaqSection';
+import useSchoolPageSeo from '../../components/school/useSchoolPageSeo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const OLL_LOGO_COLOR =
@@ -26,6 +28,87 @@ const OLL_LOGO_COLOR =
 
 const CANONICAL_PATH =
   '/school/composite-skill-lab-cbse-skill-education-grades-6-to-10';
+
+const CSL_GRADE_PLANS = [
+  {
+    grade: 'Grade 6',
+    schedule: '165 Periods × 40 Min (110 Hours / Year)',
+    modules: [
+      { name: 'School Kitchen Garden', periods: '50 Periods', sector: 'Life Forms' },
+      { name: 'Maker Skills Workshop', periods: '50 Periods', sector: 'Machines & Materials' },
+      { name: 'Cooking Without Fire', periods: '50 Periods', sector: 'Life Forms / Nutrition' },
+      { name: 'Kaushal Mela + Assessment', periods: '15 Periods', sector: 'Capstone Showcase' },
+    ],
+    alternates: 'Alternates: Biodiversity Register · Animation & Games (Scratch) · School Museum',
+  },
+  {
+    grade: 'Grade 7',
+    schedule: '132 Periods × 50 Min (110 Hours / Year)',
+    modules: [
+      { name: 'Plant Nursery Management', periods: '50 Periods', sector: 'Life Forms' },
+      { name: 'Tie & Dye Textile Craft', periods: '50 Periods', sector: 'Machines & Materials' },
+      { name: 'Family Health Handbook', periods: '50 Periods', sector: 'Human Services' },
+      { name: 'Kaushal Mela + Assessment', periods: '15 Periods', sector: 'Capstone Showcase' },
+    ],
+    alternates: 'Alternates: School Habitat Garden · AI Assistant · Storytime with Puppets',
+  },
+  {
+    grade: 'Grade 8',
+    schedule: '165 Periods × 40 Min (110 Hours / Year)',
+    modules: [
+      { name: 'Hydroponics NFT & DWC Farming', periods: '54 Periods', sector: 'Life Forms' },
+      { name: 'Home Automation (Arduino, Relays & Sensors)', periods: '66 Periods', sector: 'Machines & Materials' },
+      { name: 'Carpentry / Bamboo Craft & Enterprise', periods: '30 Periods', sector: 'Skill Integration' },
+      { name: 'Kaushal Mela + Practical Assessment', periods: '15 Periods', sector: 'Capstone Showcase' },
+    ],
+    alternates: 'Aligned to NCERT Kaushal Bodh & 62-Activity Multi-Sector Bank',
+  },
+  {
+    grade: 'Grade 9',
+    schedule: '165 Periods × 40 Min (110 Hours / Year)',
+    modules: [
+      { name: 'Agriculture & Precision Gardening', periods: '48 Periods', sector: 'Life Forms' },
+      { name: 'Electronics, PCB Soldering & Industry 4.0 IoT', periods: '42 Periods', sector: 'Machines & Materials' },
+      { name: 'Healthcare, Vitals & CPR Training', periods: '40 Periods', sector: 'Human Services' },
+      { name: 'Industry Exposure & Evaluation', periods: '12 Periods', sector: 'Field Immersion' },
+    ],
+    alternates: 'Vocational Track Readiness mapped to CBSE Skill Modules',
+  },
+  {
+    grade: 'Grade 10',
+    schedule: '132 Periods × 50 Min (110 Hours / Year)',
+    modules: [
+      { name: 'Food Production & FSSAI Hygiene Basics', periods: '40 Periods', sector: 'Life Forms' },
+      { name: 'Apparel & Fashion Design Prototyping', periods: '40 Periods', sector: 'Machines & Materials' },
+      { name: 'Retail, GST POS Billing & School Mart Day', periods: '42 Periods', sector: 'Human Services' },
+      { name: 'Industry Exposure & Board Assessment', periods: '12 Periods', sector: 'Field Immersion' },
+    ],
+    alternates: 'Alternates: Carpentry & Joinery · AV/VC & Media Production Studio',
+  },
+];
+
+const CSL_FAQS = [
+  {
+    q: 'Why is the Composite Skill Lab mandatory under CBSE Circular Skill-75/2024?',
+    a: 'CBSE Circular Skill-75/2024 mandates a Composite Skill Lab (CSL) for Classes 6–12 aligned with NEP 2020 and NCF-SE 2023 so every student receives 110 hours/year of multi-sector hands-on vocational exposure across Life Forms, Machines & Materials, and Human Services.',
+  },
+  {
+    q: 'What room size and infrastructure are required for a CBSE Composite Skill Lab?',
+    a: 'Per CBSE norms, schools need either one room of minimum 600 sq ft (for Classes 6–12) or two rooms of minimum 400 sq ft each (Classes 6–10 and 11–12), accommodating 25–40 students with proper ventilation, sink/drainage, electrical points, and 2 clear walls for tool pegboards.',
+  },
+  {
+    q: 'Can our school use an existing ATL, IT Lab, or Home Science Lab as our Composite Skill Lab?',
+    a: 'Yes, existing non-grant IT, Home Science, or Tinkering spaces can be leveraged alongside CSL, except laboratories funded by special government or CBSE grants cannot be converted into the Composite Skill Lab.',
+  },
+  {
+    q: 'What equipment and consumables are supplied by OLL?',
+    a: 'OLL delivers all 8 turnkey lists: Lab Safety & PPE, Agriculture & Hydroponics, Food Production, AI/IoT/Robotics (Arduino, ESP32, multimeters, soldering), Apparel & Block Printing, Carpentry & Woodworking, Healthcare (CPR mannequin, BP/pulse oximeter), Retail POS billing, plus Kaushal Bodh top-up kits.',
+  },
+  {
+    q: 'Are student workbooks, teacher manuals, and assessments included?',
+    a: 'Yes. OLL supplies grade-wise student books (Grades 6–10), a 62-activity bank, teacher LMS lesson plans, Kaushal Mela exhibition guides, and teacher training workshops.',
+  },
+];
 
 const BROCHURE_PDF_URL =
   'https://drive.google.com/uc?export=download&id=1GNsJkhDyrDGzWxUwUORgQRDXBtLQsr3J';
@@ -153,7 +236,41 @@ export default function CompositeSkillLabLanding() {
   const [gateOpen, setGateOpen] = useState(false);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [selectedStationIdx, setSelectedStationIdx] = useState(0);
+  const [selectedGradeIdx, setSelectedGradeIdx] = useState(0);
   const [previewImage, setPreviewImage] = useState(null);
+
+  useSchoolPageSeo({
+    idPrefix: 'composite-skill-lab',
+    canonicalPath: CANONICAL_PATH,
+    title: 'Composite Skill Lab (CSL) for CBSE Schools · Grades 6–10 | OLL',
+    description:
+      'Turnkey Composite Skill Lab setup compliant with CBSE Circular Skill-75/2024 & NEP 2020. 110 hrs/year multi-sector kits, Grade 6–10 books, Kaushal Bodh & LMS.',
+    keywords:
+      'Composite Skill Lab CBSE, CBSE Circular Skill-75/2024, CSL setup India, Kaushal Bodh lab setup, CBSE skill education grades 6 to 10, hydroponics school lab, OLL composite skill lab',
+    ogTitle: 'CBSE Composite Skill Lab (CSL) Turnkey Setup · Grades 6–10 | OLL',
+    ogDescription:
+      'Compliant with CBSE Skill-75/2024: Agriculture & Hydroponics, AI/Electronics, Apparel, Carpentry, Healthcare, Retail POS & 110-hr Grades 6–10 curriculum.',
+    ogImage: 'https://oll.co/school/composite/csl_page_1.webp',
+    ogImageAlt: 'OLL CBSE Composite Skill Lab Setup Blueprint',
+    themeColor: '#1D4ED8',
+    courseSchema: {
+      name: 'CBSE Composite Skill Lab (CSL) Curriculum — Grades 6 to 10',
+      description:
+        '110 hours/year multi-sector experiential curriculum aligned with CBSE Circular Skill-75/2024, NEP 2020, and NCF-SE 2023.',
+      educationalLevel: 'Grades 6 to 10 (CBSE)',
+      teaches: ['Hydroponics & Agriculture', 'Electronics & IoT', 'Apparel Design', 'Carpentry', 'Healthcare & First Aid', 'Retail POS'],
+    },
+    serviceSchema: {
+      name: 'Turnkey CBSE Composite Skill Lab Setup & Equipment Supply',
+      serviceType: 'School Vocational Lab Setup',
+      description: 'Complete 8-list CBSE Skill-75/2024 compliant hardware, safety gear, room layout & teacher training.',
+    },
+    faqs: CSL_FAQS,
+  });
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   // Auto-rotate hero slider
   useEffect(() => {
@@ -291,8 +408,7 @@ export default function CompositeSkillLabLanding() {
         <SchoolBreadcrumbs
           items={[
             { label: 'Home', href: '/' },
-            { label: 'For Schools', href: '/school' },
-            { label: 'Composite Skill Lab', href: '/school#labs' },
+            { label: 'For Schools', href: '/school-offerings' },
             { label: 'CBSE · Composite Skill Lab (Grades 6–10)' }
           ]}
           schemaId="csl-breadcrumbs-schema"
@@ -302,12 +418,15 @@ export default function CompositeSkillLabLanding() {
 
       {/* HERO SECTION */}
       <section style={{ maxWidth: 1200, margin: '1.5rem auto 3.5rem', padding: '0 1.25rem' }}>
-        <div style={{
-          background: 'radial-gradient(ellipse at top right, rgba(37, 99, 235, 0.08), transparent 60%), #FFFFFF',
-          borderRadius: '2rem', border: '2px solid #E2E8F0',
-          padding: '3rem 2.5rem', boxShadow: '0 20px 50px rgba(15, 30, 80, 0.06)'
-        }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', alignItems: 'center' }}>
+        <div
+          className="p-5 sm:p-10 lg:p-12"
+          style={{
+            background: 'radial-gradient(ellipse at top right, rgba(37, 99, 235, 0.08), transparent 60%), #FFFFFF',
+            borderRadius: '2rem', border: '2px solid #E2E8F0',
+            boxShadow: '0 20px 50px rgba(15, 30, 80, 0.06)'
+          }}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2.5rem', alignItems: 'center' }}>
             
             {/* Left Column */}
             <div>
@@ -489,7 +608,7 @@ export default function CompositeSkillLabLanding() {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2rem' }}>
           {SECTORS.map((sec, i) => (
             <div key={i} style={{
               background: '#FFFFFF', borderRadius: '1.5rem', border: '2px solid #E2E8F0',
@@ -525,6 +644,90 @@ export default function CompositeSkillLabLanding() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* GRADES 6-10 CURRICULUM & CBSE SPACE CHECKLIST (Canva Slides 5 & 13-17) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16" data-testid="csl-grade-curriculum">
+        <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 sm:p-10 shadow-sm">
+          <div className="text-center max-w-3xl mx-auto mb-8">
+            <div className="icse-script text-[#2563EB] text-3xl mb-1">110 hours per grade</div>
+            <h2 className="text-2xl sm:text-4xl font-black text-[#0A1F44]">
+              Grades 6–10 Curriculum &amp; Period Allocation
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base mt-2 italic">
+              Aligned with CBSE Skill-75/2024 &amp; Kaushal Bodh — plus a 62-activity multi-sector project bank.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2 mb-8">
+            {CSL_GRADE_PLANS.map((gp, idx) => (
+              <button
+                key={gp.grade}
+                type="button"
+                onClick={() => setSelectedGradeIdx(idx)}
+                data-testid={`csl-grade-tab-${idx}`}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer transition border ${
+                  selectedGradeIdx === idx
+                    ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {gp.grade}
+              </button>
+            ))}
+          </div>
+
+          {(() => {
+            const gp = CSL_GRADE_PLANS[selectedGradeIdx];
+            return (
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">{gp.grade} Timetable</span>
+                    <h3 className="text-xl font-black text-[#0A1F44] mt-0.5">{gp.schedule}</h3>
+                  </div>
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    62-Activity Bank Included
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {gp.modules.map((m) => (
+                    <div key={m.name} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#2563EB]">{m.sector}</div>
+                      <div className="font-black text-sm text-[#0A1F44] mt-1">{m.name}</div>
+                      <div className="text-xs font-bold text-slate-500 mt-2">{m.periods}</div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-600 font-semibold mt-4 italic">{gp.alternates}</p>
+              </div>
+            );
+          })()}
+
+          {/* CBSE Space & Infrastructure Checklist */}
+          <div className="mt-8 grid md:grid-cols-2 gap-5">
+            <div className="rounded-2xl bg-blue-50/60 border border-blue-200 p-5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8] mb-2">
+                CBSE Space &amp; Infrastructure Checklist
+              </div>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-[#2563EB] flex-shrink-0 mt-0.5" /><span><strong>Room Size:</strong> Min. 600 sq ft (Classes 6–12) OR two rooms of min. 400 sq ft each</span></li>
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-[#2563EB] flex-shrink-0 mt-0.5" /><span><strong>Batch Capacity:</strong> 25–40 students with ventilation, sink/drainage &amp; 2 clear walls for pegboards</span></li>
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-[#2563EB] flex-shrink-0 mt-0.5" /><span><strong>Existing Labs Rule:</strong> Non-grant IT, Home Science &amp; Tinkering rooms can be leveraged alongside CSL</span></li>
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-slate-900 text-white p-5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#93C5FD] mb-2">
+                Optional Add-Ons: Media Studio &amp; AI Computing
+              </div>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-200">
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" /><span><strong>AV / VC &amp; Media Studio:</strong> Softbox lights, mic, audio mixer, 1080p webcam, green screen &amp; editing PC</span></li>
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" /><span><strong>AI Integration Computing:</strong> 2–5 AI-ready laptops (i5/Ryzen 5, 16 GB RAM, 512 GB SSD) per CBSE</span></li>
+                <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" /><span><strong>Kaushal Bodh Top-Up:</strong> Magnifiers, TDS meter, pH strips, 36-net-cup NFT hydroponics &amp; field notebooks</span></li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -583,7 +786,7 @@ export default function CompositeSkillLabLanding() {
               overflow: 'hidden',
               boxShadow: '0 16px 40px rgba(15, 30, 80, 0.06)',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: '2.5rem',
               padding: '2.5rem',
               alignItems: 'center'
@@ -733,7 +936,7 @@ export default function CompositeSkillLabLanding() {
       <section style={{ maxWidth: 1200, margin: '0 auto 5rem', padding: '0 1.25rem' }}>
         <div style={{
           background: '#FFFFFF', borderRadius: '2rem', border: '2px solid #E2E8F0',
-          padding: '2.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          padding: '2.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
           gap: '2.5rem', alignItems: 'center', boxShadow: '0 12px 36px rgba(15, 30, 80, 0.05)'
         }}>
           <div>
@@ -981,6 +1184,14 @@ export default function CompositeSkillLabLanding() {
       <SchoolProofSections />
       <SchoolGrowthPath />
       <SchoolDemoCta />
+      <SchoolFaqSection
+        faqs={CSL_FAQS}
+        title="Composite Skill Lab (CSL) FAQs"
+        subtitle="CBSE Circular Skill-75/2024 norms, room dimensions, equipment lists, and implementation answers."
+        accentColor="#2563EB"
+        accentTint="#EFF6FF"
+        testid="csl-faq"
+      />
       <SchoolRelatedPrograms current="composite-skill-lab" theme="light" />
       <Footer />
 

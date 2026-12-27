@@ -121,6 +121,7 @@ const FutureSkillsLanding = lazy(() => import('../pages/school/FutureSkillsLandi
 const CompositeSkillLabLanding = lazy(() => import('../pages/school/CompositeSkillLabLanding'));
 const AfterSchoolClubLanding = lazy(() => import('../pages/school/AfterSchoolClubLanding'));
 const EntrepreneurshipBootcampLanding = lazy(() => import('../pages/school/EntrepreneurshipBootcampLanding'));
+const AtalTinkeringLabLanding = lazy(() => import('../pages/school/AtalTinkeringLabLanding'));
 const FranchiseLandingPage = lazy(() => import('../pages/franchise/FranchiseLandingPage'));
 
 // Admin Pages
@@ -550,7 +551,13 @@ export const AppRoutes = () => {
           <Route path="/school/cbse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8" element={<FutureSkillsLanding board="CBSE" />} />
           <Route path="/school/icse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8" element={<FutureSkillsLanding board="ICSE" />} />
           <Route path="/school/stem-preschool" element={<StemPreschoolLanding />} />
+          <Route path="/school/stem-preschool/" element={<StemPreschoolLanding />} />
           <Route path="/school/preschool/stem-jr-sr-kg" element={<StemPreschoolLanding />} />
+          <Route path="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" element={<AtalTinkeringLabLanding />} />
+          <Route path="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support/" element={<AtalTinkeringLabLanding />} />
+          <Route path="/school/atal-tinkering-lab" element={<Navigate to="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" replace />} />
+          <Route path="/school/atl-servicing" element={<Navigate to="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" replace />} />
+          <Route path="/school/atl" element={<Navigate to="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" replace />} />
           <Route path="/school/cs/computational-thinking-and-ai-classes-3-to-8" element={<Navigate to="/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8" replace />} />
           <Route path="/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8" element={<CBSECTAILanding />} />
           <Route path="/admin/schools/onboarding-tracker" element={<ProtectedRoute permission="schools"><AdminOnboardingTracker /></ProtectedRoute>} />

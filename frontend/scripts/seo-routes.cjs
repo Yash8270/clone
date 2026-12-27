@@ -434,4 +434,67 @@ ROUTES['/school/entrepreneurship-and-financial-literacy-bootcamp-for-schools'] =
   ogType: 'website',
 };
 
+ROUTES['/school/stem-preschool'] = {
+  title: 'STEM Preschool Curriculum (Jr. KG & Sr. KG · Ages 3–5) | OLL',
+  description: 'Bring screen-free STEAM learning to your preschool. 16 hands-on projects each in Jr. KG & Sr. KG across Science, Coding Bot, Paper Circuits & Lego. NEP 2020 aligned.',
+  ogTitle: 'STEM Preschool Curriculum (Jr. KG & Sr. KG) — Small Hands, Big Ideas | OLL',
+  ogDescription: 'Hands-on, screen-free STEAM curriculum for ages 3–5: Science Experiments, Coding Bot, Paper Circuits & Lego Construction with kits and teacher training.',
+  ogImage: `${SITE}/franchise/hero-kid.webp`,
+  ogType: 'website',
+};
+
+ROUTES['/school/robotics-ai-lab-for-schools-turnkey-solution'] = {
+  title: 'AI and Robotics Lab for Schools · Grades 1-8 | OLL Turnkey Solution',
+  description: "OLL's turnkey Robotics & AI Lab for schools — end-to-end program for Grades 1-8 with curriculum, kits, teacher training and STEM.org accreditation. Aligned with NEP 2020 & NCF 2023.",
+  ogTitle: 'AI & Robotics Lab for Schools (Grade 1–8) | OLL Turnkey Solution',
+  ogDescription: "OLL's turnkey Robotics & AI Lab for schools — curriculum, kits, teacher training, competitions and STEM.org-accredited outcomes. Grades 1–8.",
+  ogImage: OG.roboticsBuild,
+  ogType: 'website',
+};
+
+ROUTES['/school/icse-robotics-and-ai-curriculum-books-with-practical-activity-kits-for-class-9th-and10th'] = {
+  title: 'ICSE Robotics & AI Kit · Class 9 & 10 · Books + Lab | OLL',
+  description: 'ICSE Group 3 Code 66 Robotics & AI Curriculum. STEM.org-accredited practical kit + Grade 9 & 10 textbooks + 30+ activities. Trusted by 400+ schools. Book a demo.',
+  ogTitle: 'ICSE Robotics & AI Kit · Class 9 & 10 (Code 66) | OLL',
+  ogDescription: 'Board-exam-ready ICSE Group 3 Code 66 Robotics & AI textbooks, 36-item practical kit, virtual labs & Python projects.',
+  ogImage: OG.roboticsKit,
+  ogType: 'website',
+};
+
+ROUTES['/school/icse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8'] = {
+  title: 'ICSE All in 1 - ICT, AI, Coding & Robotics Curriculum for Classes 1 to 8 | OLL',
+  description: "Transform your school with OLL's 4-in-1 ICT, Coding, Robotics and AI Curriculum for ICSE Classes 1 to 8 with practical activity books, Virtual Labs & teacher LMS.",
+  ogTitle: 'ICSE Future Skills (4-in-1) · ICT, Coding, AI & Robotics · Classes 1–8 | OLL',
+  ogDescription: 'ICT + Coding + AI + Robotics under one curriculum, one book, one weekly period for ICSE Grades 1–8.',
+  ogImage: OG.futureSkills,
+  ogType: 'website',
+};
+
+ROUTES['/school/cbse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8'] = {
+  title: 'CBSE All in 1 - ICT, AI, Coding & Robotics Curriculum for Classes 1 to 8 | OLL',
+  description: "Transform your school with OLL's 4-in-1 ICT, Coding, Robotics and AI Curriculum for CBSE Classes 1 to 8 (Code 417/843 ready) with activity books, Virtual Labs & LMS.",
+  ogTitle: 'CBSE Future Skills (4-in-1) · ICT, Coding, AI & Robotics · Classes 1–8 | OLL',
+  ogDescription: 'ICT + Coding + AI + Robotics under one curriculum, one book, one weekly period for CBSE Grades 1–8.',
+  ogImage: OG.futureSkills,
+  ogType: 'website',
+};
+
+ROUTES['/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8'] = {
+  title: 'CBSE CT & AI Curriculum · Classes 3-8 · Books + Lab + LMS | OLL',
+  description: 'CBSE-mandated Computational Thinking & AI curriculum for Classes 3-8 (Acad-15/2026). OLL delivers workbooks, a virtual CT & AI lab and teacher LMS. Book a demo.',
+  ogTitle: 'CBSE Computational Thinking & AI Curriculum · Classes 3–8 | OLL',
+  ogDescription: 'Aligned with CBSE Circular Acad-15/2026: interactive books, browser skill games virtual lab & teacher LMS.',
+  ogImage: OG.ai,
+  ogType: 'website',
+};
+
+ROUTES['/school/atal-tinkering-lab-atl-servicing-curriculum-and-support'] = {
+  title: 'Atal Tinkering Lab (ATL) Servicing & Curriculum · Grades 6–12 | OLL',
+  description: 'Complete Atal Tinkering Lab (ATL) servicing, 7-year Grades 6–12 curriculum (168 sessions), teacher hiring, inventory audits, STEM.org certification & IIT Bombay Techfest prep.',
+  ogTitle: 'Atal Tinkering Lab (ATL) Servicing & 7-Year Curriculum | OLL',
+  ogDescription: 'Turnkey ATL management: 11-pillar school support, 168 structured sessions (Grades 6–12), 6-month teacher replacement guarantee, lab interiors & IIT Bombay Techfest.',
+  ogImage: `${SITE}/school/afterschool/asc_page_6.webp`,
+  ogType: 'website',
+};
+
 module.exports = { SITE, ROUTES, DEFAULT_OG_IMAGE, ogImage };
