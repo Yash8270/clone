@@ -38,8 +38,44 @@ import { SchoolTeacherEmpowerment, SchoolGrowthPath, SchoolDemoCta } from '../..
 import SchoolBreadcrumbs from '../../components/school/SchoolBreadcrumbs';
 import SchoolRelatedPrograms from '../../components/school/SchoolRelatedPrograms';
 import CurriculumGateModal from '../../components/school/CurriculumGateModal';
+import SchoolFaqSection from '../../components/school/SchoolFaqSection';
+import useSchoolPageSeo from '../../components/school/useSchoolPageSeo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
+
+const ADVANCE_FAQS = [
+  {
+    q: 'Which grades are covered in the Advance Robotics & AI Curriculum?',
+    a: 'The Advance Robotics & AI Curriculum is designed for Grades 3 to 10, progressing from snap-fit motion and gears (Grades 3–6) to Arduino embedded systems, I2C OLED hardware gaming, ESP32 IoT, and Voice AI (Grades 7–10).',
+  },
+  {
+    q: 'What hardware and kits are included for each grade?',
+    a: 'Grades 3–6 include rechargeable Type-C coding hubs and 286–311 snap-fit mechanical parts, while Grades 7–10 include Arduino Uno DIP boards, breadboards, ultrasonic/IR/DHT11/gas sensors, 0.96" OLED displays, joysticks, ESP32 Wi-Fi controllers, and Voice AI STT/TTS modules.',
+  },
+  {
+    q: 'Do school teachers need prior robotics or C++ coding experience?',
+    a: 'No. OLL provides structured teacher handbooks, PPTs, LMS lesson plans, initial onboarding workshops, and 24×7 academic support so existing Science, Computer, or Maths teachers can teach confidently.',
+  },
+  {
+    q: 'How does Advance Robotics prepare students for IIT Bombay Techfest?',
+    a: 'Students build real autonomous rovers, line followers, obstacle avoiders, and IoT solutions in class, giving them hands-on competition readiness for OLL’s national championship and IIT Bombay Techfest finals.',
+  },
+  {
+    q: 'Is the curriculum aligned with NEP 2020 and NCF 2023?',
+    a: 'Yes. The curriculum is STEM.org accredited and mapped to NEP 2020 and NCF 2023 experiential learning mandates across CBSE, ICSE, IB, and State Board schools.',
+  },
+];
+
+const REAL_LIFE_HIGHLIGHTS = [
+  { title: 'Factory Line Robot', tag: 'Industrial Automation' },
+  { title: 'Edge Avoider Robot', tag: 'Sensor Logic' },
+  { title: 'AI Intruder Alarm', tag: 'Computer Vision' },
+  { title: 'Anti-Sleep Driver Alarm', tag: 'Safety Tech' },
+  { title: 'Fire Detection Alarm', tag: 'Emergency IoT' },
+  { title: 'AI People Counter', tag: 'Smart Spaces' },
+  { title: 'AI Hand Control LED', tag: 'Gesture AI' },
+  { title: 'Face Recognition Lamp', tag: 'Edge AI' },
+];
 
 const OLL_LOGO_COLOR =
   'https://customer-assets.emergentagent.com/job_51f7c152-ec6b-4d38-953a-09a434414bba/artifacts/gdvjdp6s_OLL-horizontal-logo-1.png';
@@ -328,6 +364,39 @@ export default function RoboticsAdvanceLanding() {
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [previewImage, setPreviewImage] = useState(null);
 
+  useSchoolPageSeo({
+    idPrefix: 'advance-robotics',
+    canonicalPath: CANONICAL_PATH,
+    title: 'Advance Robotics & AI Curriculum & Kits · Grades 3–10 | OLL',
+    description:
+      'Turnkey Advance Robotics, IoT & AI curriculum with snap-fit kits, Arduino, OLED displays & ESP32 Voice AI for Grades 3–10. STEM.org certified & NEP 2020 aligned.',
+    keywords:
+      'advance robotics curriculum for schools, grades 3 to 10 robotics kits, Arduino school curriculum India, ESP32 IoT school lab, AI vision robotics schools, STEM.org robotics curriculum, OLL advance robotics',
+    ogTitle: 'Advance Robotics & AI Curriculum & Kits (Grades 3–10) | OLL',
+    ogDescription:
+      'Complete Grade 3–10 robotics, IoT & AI curriculum with 100+ hands-on builds, snap-fit kits, Arduino/ESP32 stacks, teacher training & IIT Bombay finale.',
+    ogImage: 'https://oll.co/school/advance/advance_page_1.webp',
+    ogImageAlt: 'OLL Advance Robotics & AI Curriculum Brochure for Grades 3 to 10',
+    courseSchema: {
+      name: 'Advance Robotics, IoT & AI Curriculum for Schools (Grades 3–10)',
+      description:
+        'Progressive Grade 3–10 school curriculum covering motion mechanics, sensors, Arduino embedded systems, OLED game consoles, and ESP32 Voice AI.',
+      educationalLevel: 'Grades 3 to 10',
+      teaches: ['Robotics', 'Mechanical Gears', 'Arduino C++', 'I2C OLED Displays', 'IoT & ESP32', 'Voice & Vision AI'],
+    },
+    productSchema: {
+      name: 'OLL Advance Robotics & AI Lab Kits (Grades 3–10)',
+      description: 'Grade-wise snap-fit robotics, Arduino, and ESP32 IoT/AI hardware stacks with textbooks and teacher LMS.',
+      image: ['https://oll.co/school/advance/advance_page_1.webp'],
+      category: 'School Robotics & AI Kits',
+    },
+    faqs: ADVANCE_FAQS,
+  });
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Auto-rotate the brochure slider every 4.5s (matching the second screenshot)
   useEffect(() => {
     const id = setInterval(() => {
@@ -485,8 +554,8 @@ export default function RoboticsAdvanceLanding() {
         <SchoolBreadcrumbs
           items={[
             { label: 'Home', href: '/' },
-            { label: 'For Schools', href: '/school' },
-            { label: 'Robotics', href: '/school#robotics' },
+            { label: 'For Schools', href: '/school-offerings' },
+            { label: 'Robotics', href: '/school/robotics-ai-lab-for-schools-turnkey-solution/' },
             { label: 'Advance Robotics & AI (Grades 3–10)' }
           ]}
           schemaId="advance-robotics-breadcrumbs-schema"
@@ -496,12 +565,15 @@ export default function RoboticsAdvanceLanding() {
 
       {/* 3. HERO SECTION */}
       <section style={{ maxWidth: 1200, margin: '1.5rem auto 3rem', padding: '0 1.25rem' }}>
-        <div style={{
-          background: 'radial-gradient(ellipse at top right, rgba(239, 68, 68, 0.08), transparent 60%), radial-gradient(ellipse at bottom left, rgba(30, 58, 95, 0.06), transparent 60%), #FFFFFF',
-          borderRadius: '2rem', border: '2px solid #E2E8F0',
-          padding: '3rem 2.5rem', boxShadow: '0 20px 50px rgba(15, 30, 80, 0.06)'
-        }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', alignItems: 'center' }}>
+        <div
+          className="p-5 sm:p-10 lg:p-12"
+          style={{
+            background: 'radial-gradient(ellipse at top right, rgba(239, 68, 68, 0.08), transparent 60%), radial-gradient(ellipse at bottom left, rgba(30, 58, 95, 0.06), transparent 60%), #FFFFFF',
+            borderRadius: '2rem', border: '2px solid #E2E8F0',
+            boxShadow: '0 20px 50px rgba(15, 30, 80, 0.06)'
+          }}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2.5rem', alignItems: 'center' }}>
             
             {/* Hero Left: Text & CTA */}
             <div>
@@ -723,7 +795,7 @@ export default function RoboticsAdvanceLanding() {
 
         {/* 2-Card Side-by-Side Visual Showcase: Page 3 and Page 2 */}
         <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
           gap: '2rem', alignItems: 'stretch'
         }}>
           {/* Card 1: Page 3 - From Global Classrooms to Your School */}
@@ -1001,7 +1073,7 @@ export default function RoboticsAdvanceLanding() {
           background: '#FFFFFF', borderRadius: '2rem', border: '2px solid #E2E8F0',
           padding: '2.5rem', boxShadow: '0 16px 40px rgba(15, 30, 80, 0.05)'
         }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2.5rem', alignItems: 'center' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2.5rem', alignItems: 'center' }}>
             
             {/* Left: Info & Projects */}
             <div>
@@ -1339,7 +1411,7 @@ export default function RoboticsAdvanceLanding() {
       <section style={{ maxWidth: 1200, margin: '0 auto 5rem', padding: '0 1.25rem' }}>
         <div style={{
           background: '#FFFFFF', borderRadius: '2rem', border: '2px solid #E2E8F0',
-          padding: '2.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          padding: '2.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
           gap: '2.5rem', alignItems: 'center', boxShadow: '0 12px 36px rgba(15, 30, 80, 0.05)'
         }}>
           <div>
@@ -1647,12 +1719,47 @@ export default function RoboticsAdvanceLanding() {
       {/* 11. LMS SECTION */}
       <LMSSection theme="light" />
 
+      {/* 11.5 REAL-LIFE PROJECTS & 6 CORE SKILLS (Canva Slide 2) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14" data-testid="advance-reallife-projects">
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 shadow-sm">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <div className="icse-script text-[#DC2626] text-3xl mb-1">applied robotics &amp; edge ai</div>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0A1F44]">
+              8 Signature Real-Life Systems Built Across Grades 3–10
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            {REAL_LIFE_HIGHLIGHTS.map((item) => (
+              <div key={item.title} className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#DC2626]">{item.tag}</div>
+                <div className="font-black text-sm text-[#0A1F44] mt-1">{item.title}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-2">Core Student Outcomes:</span>
+            {['Creativity', 'Logical Reasoning', 'Improves Grades', 'Concentration', 'Hand-Eye Coordination', 'Problem Solving'].map((skill) => (
+              <span key={skill} className="text-xs font-bold px-3 py-1 rounded-full bg-red-50 text-[#DC2626] border border-red-200">
+                ✓ {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <SchoolTeacherEmpowerment />
 
       {/* 12. RELATED PROGRAMS CROSS-LINKING */}
       <SchoolGrowthPath />
       <SchoolDemoCta />
+      <SchoolFaqSection
+        faqs={ADVANCE_FAQS}
+        title="Advance Robotics & AI Curriculum FAQs"
+        subtitle="Key questions about hardware kits, teacher onboarding, and Grade 3–10 progression."
+        testid="advance-faq"
+      />
       <SchoolRelatedPrograms current="advance-robotics" theme="light" />
+      <Footer />
 
       {/* 13.5 HIGH-RESOLUTION ZOOM LIGHTBOX MODAL */}
       {previewImage && (

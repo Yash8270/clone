@@ -21,6 +21,8 @@ import { SchoolTeacherEmpowerment, SchoolProofSections, SchoolGrowthPath, School
 import SchoolBreadcrumbs from '../../components/school/SchoolBreadcrumbs';
 import SchoolRelatedPrograms from '../../components/school/SchoolRelatedPrograms';
 import CurriculumGateModal from '../../components/school/CurriculumGateModal';
+import SchoolFaqSection from '../../components/school/SchoolFaqSection';
+import useSchoolPageSeo from '../../components/school/useSchoolPageSeo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const OLL_LOGO_COLOR =
@@ -28,6 +30,38 @@ const OLL_LOGO_COLOR =
 
 const CANONICAL_PATH =
   '/school/after-school-robo-club-robotics-ai-stem-learning-center';
+
+const INVENTOR_KITS = [
+  'Mars Rover',
+  'Humanoid Robot',
+  'Robotic Hand',
+  'Robotic Arm',
+  'Drone Kit',
+  'Aeromodelling Kit',
+];
+
+const AFTERSCHOOL_FAQS = [
+  {
+    q: 'How does the After-School Robo Club generate revenue for a school?',
+    a: 'Your school utilizes existing classrooms during evening and weekend hours, opening batches to both your students and neighborhood children (ages 3–16). With the School-Managed model, your school retains student fees with zero royalty; with the OLL-Managed model, OLL supplies the certified teacher and shares revenue.',
+  },
+  {
+    q: 'What is the difference between the School-Managed and OLL-Managed models?',
+    a: 'In Option 01 (School-Managed), OLL sets up the RoboLab, curriculum, and teacher hiring/training while the school hires the teacher and keeps revenue with zero royalty. In Option 02 (OLL-Managed), OLL provides the certified Robotics teacher, marketing support, and full operations on a transparent revenue-share model.',
+  },
+  {
+    q: 'What equipment is included in the RoboLab setup?',
+    a: 'The RoboLab includes a high-speed FDM 3D printer, 0.1 mm laser cutter, LCD 3D pens, All-in-One Core i5 PC stations, Raspberry Pi AI Vision kits, 565-piece mechanical tool set, 15-in-1 electronics soldering station, wall pegboards, competition mats, and Mars Rover / Humanoid / Drone inventor kits.',
+  },
+  {
+    q: 'What programs and fee formats can parents enroll in?',
+    a: 'Parents can choose Annual Memberships (All-in-One Future Skills at ₹2,000/mo annual or AI Mastery at ₹1,000/mo annual), 4–8 week Specialised Courses (₹4,999), 5-day Seasonal Camps (₹1,999), Single-Day Workshops (₹999), and Birthday Robotics Parties (₹8,000).',
+  },
+  {
+    q: 'Can outside students from nearby schools join the club?',
+    a: 'Yes! Evening and weekend cohorts are specifically structured to attract families across your neighborhood, driving admissions brand equity and recurring income for your campus.',
+  },
+];
 
 const BROCHURE_PDF_URL =
   'https://drive.google.com/uc?export=download&id=1rYT5N4s6amn6EHCNhD6V83n93pOY3uH5';
@@ -211,6 +245,38 @@ export default function AfterSchoolClubLanding() {
   const [activeSlide, setActiveSlide] = useState(1);
   const [previewImage, setPreviewImage] = useState(null);
 
+  useSchoolPageSeo({
+    idPrefix: 'after-school-robo-club',
+    canonicalPath: CANONICAL_PATH,
+    title: 'After-School Robo Club · In-School Robotics & AI Center | OLL',
+    description:
+      'Turn school classrooms after hours into a revenue-generating Robotics, AI, Coding & 3D Printing center for ages 3–16. Turnkey hardware, IIT Bombay finale & flexible models.',
+    keywords:
+      'after school robo club, robotics learning center in school, school robotics club India, 3D printing lab school, revenue sharing robotics center, OLL after school club',
+    ogTitle: 'After-School Robo Club · In-School Robotics & AI Center | OLL',
+    ogDescription:
+      'Turnkey After-School Robo Club for ages 3–16: 3D printers, laser cutters, AI vision, School-Managed or OLL-Managed models & IIT Bombay Techfest finale.',
+    ogImage: 'https://oll.co/school/afterschool/asc_page_1.webp',
+    ogImageAlt: 'OLL After-School Robo Club Robotics and AI Learning Center',
+    courseSchema: {
+      name: 'OLL After-School Robo Club Curriculum (Ages 3–16)',
+      description:
+        'Progressive after-school Robotics, Coding, AI Vision, and 3D Printing curriculum across Ages 3–6, 7–11, and 12–16.',
+      educationalLevel: 'Ages 3 to 16',
+      teaches: ['Robotics', 'Scratch & Python Coding', 'Computer Vision AI', '3D Printing & CAD', 'IoT & Drones'],
+    },
+    serviceSchema: {
+      name: 'Turnkey In-School After-School Robo Club Setup',
+      serviceType: 'In-School Robotics & STEM Learning Center',
+      description: 'School-Managed (zero royalty) and OLL-Managed (revenue share) after-school RoboLab partnership.',
+    },
+    faqs: AFTERSCHOOL_FAQS,
+  });
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Auto-rotate hero slider
   useEffect(() => {
     const id = setInterval(() => {
@@ -269,8 +335,8 @@ export default function AfterSchoolClubLanding() {
 
   const breadcrumbs = [
     { label: 'Home', href: '/' },
-    { label: 'Schools', href: '/school/robotics-ai-lab-for-schools-turnkey-solution/' },
-    { label: 'After-School Robo Club', href: CANONICAL_PATH }
+    { label: 'For Schools', href: '/school-offerings' },
+    { label: 'After-School Robo Club' }
   ];
 
   return (
@@ -351,7 +417,11 @@ export default function AfterSchoolClubLanding() {
 
       {/* ── Visible breadcrumb trail (with top padding to account for fixed floating pill nav) ── */}
       <div style={{ paddingTop: 'clamp(2.5rem, 8vw, 5.5rem)' }}>
-        <SchoolBreadcrumbs items={breadcrumbs} />
+        <SchoolBreadcrumbs
+          items={breadcrumbs}
+          schemaId="afterschool-breadcrumbs-schema"
+          testid="afterschool-breadcrumbs"
+        />
       </div>
 
       {/* Hero Section */}
@@ -961,7 +1031,7 @@ export default function AfterSchoolClubLanding() {
           </div>
 
           {/* Short Term Courses Grid */}
-          <div className="mb-12">
+          <div className="mb-10">
             <h3 className="text-xl font-bold text-slate-900 mb-4">Short-Term Specialised Courses (4–8 Weeks · ₹4,999)</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {SPECIALISED_COURSES.map((crs, i) => (
@@ -976,6 +1046,39 @@ export default function AfterSchoolClubLanding() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Seasonal Camps, Workshops & Birthday Party + Inventor Kits (Canva Slides 7 & 10) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                5 Days · ₹1,999 per Camp
+              </span>
+              <h3 className="text-lg font-black text-slate-900 mt-3">Seasonal Innovation Camps</h3>
+              <p className="text-xs text-slate-500 mt-1">All age groups · School holiday revenue driver</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {['Summer Robotics Camp', 'GenAI & AI Tools Camp', 'Winter Coding Camp'].map((c) => (
+                  <span key={c} className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+                    ✓ {c}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-full">
+                Workshops ₹999 · Birthday Party ₹8,000 (3 Hrs)
+              </span>
+              <h3 className="text-lg font-black text-slate-900 mt-3">Weekend Workshops &amp; Events</h3>
+              <p className="text-xs text-slate-500 mt-1">Single Project, AI Tools, Drone Flying, 3D Printing &amp; Build-Your-Own Robot</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {INVENTOR_KITS.map((k) => (
+                  <span key={k} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-50 text-[#DC2626] border border-red-200">
+                    {k}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1326,10 +1429,14 @@ export default function AfterSchoolClubLanding() {
       <SchoolGrowthPath />
       <SchoolDemoCta />
 
-      {/* Cross-linking to related school programs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <SchoolRelatedPrograms current="after-school-club" />
-      </div>
+      <SchoolFaqSection
+        faqs={AFTERSCHOOL_FAQS}
+        title="After-School Robo Club FAQs"
+        subtitle="Answers about revenue models, RoboLab equipment, outside-student enrollment, and trainer support."
+        testid="afterschool-faq"
+      />
+
+      <SchoolRelatedPrograms current="after-school-club" theme="light" testid="afterschool-related-programs" />
 
       {/* Footer */}
       <Footer />
@@ -1389,14 +1496,17 @@ export default function AfterSchoolClubLanding() {
       )}
 
       {/* Download Curriculum Gate Modal */}
-      {gateOpen && (
-        <CurriculumGateModal
-          onClose={() => setGateOpen(false)}
-          downloadUrl={BROCHURE_PDF_URL}
-          fileName={BROCHURE_NAME}
-          subject="After-School Robo Club Brochure"
-        />
-      )}
+      <CurriculumGateModal
+        open={gateOpen}
+        onClose={() => setGateOpen(false)}
+        pdfUrl={BROCHURE_PDF_URL}
+        pdfName={BROCHURE_NAME}
+        title="After-School Robo Club Brochure"
+        offering="After-School Robo Club (Ages 3-16)"
+        program="After-School Robo Club"
+        source="after-school-robo-club-gate"
+        testid="afterschool-curriculum-gate"
+      />
 
       {/* ── Mobile-only sticky bottom CTA (thumb-reachable) ─────────── */}
       <div className="icse-mobile-cta" data-testid="afterschool-mobile-cta">

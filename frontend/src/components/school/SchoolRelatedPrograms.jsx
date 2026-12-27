@@ -75,6 +75,20 @@ const ALL_PROGRAMS = {
     body: 'Hands-on mock banks, simulations, product prototyping & startup pitches. Founded by Shark Tank prodigy.',
     color: '#D97706',
   },
+  'stem-preschool': {
+    href: '/school/stem-preschool',
+    title: 'STEM Preschool · Jr. KG & Sr. KG',
+    tag: 'Ages 3–5 · 100% Screen-Free STEAM',
+    body: '16 hands-on projects per grade across Science Experiments, Coding Bot, Paper Circuits & Lego Construction.',
+    color: '#EC4899',
+  },
+  'atal-tinkering-lab': {
+    href: '/school/atal-tinkering-lab-atl-servicing-curriculum-and-support',
+    title: 'Atal Tinkering Lab (ATL) Servicing',
+    tag: 'Grades 6–12 · 11-Pillar Support',
+    body: '7-year ATL curriculum (168 sessions), teacher hiring, 6-month replacement, quarterly RM audits & IIT Bombay prep.',
+    color: '#0284C7',
+  },
 };
 
 export default function SchoolRelatedPrograms({ current, theme = 'light', testid = 'school-related-programs' }) {

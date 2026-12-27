@@ -26,6 +26,7 @@ import SchoolRelatedPrograms from '../../components/school/SchoolRelatedPrograms
 import { RbAboutOLL, RbRealSchools, SCHOOL_VIDEOS } from '../../components/school/RbTrustSections';
 import CurriculumGateModal from '../../components/school/CurriculumGateModal';
 import { RbSkillsCarousel } from '../../components/school/RbSkillsCarousel';
+import SchoolFaqSection from '../../components/school/SchoolFaqSection';
 import {
   ArrowRight, Phone, Download, ChevronLeft, ChevronRight, Trophy,
   School, GraduationCap, MapPin, Cpu, Code2, Brain, Boxes, Lightbulb,
@@ -1520,6 +1521,19 @@ export default function RoboticsBeginnerLanding() {
           </div>
         </div>
       )}
+      <SchoolFaqSection
+        faqs={[
+          { q: 'Which grades is the OLL Robotics & AI Lab program for?', a: 'Grades 1 to 8 (with progression tracks up to Grade 10). It is a year-round Robotics & AI program with age-appropriate builds, block-coding, Python and STEM problem-solving — aligned with NEP 2020 & NCF 2023.' },
+          { q: 'Does the program come with a Robotics lab kit for the school?', a: 'Yes. Each school receives grade-wise hands-on kits (1:1 kit-to-child ratio or Master Lab Kits with Witbrix, sensors, motors, Arduino) along with printed workbooks and a teacher’s manual.' },
+          { q: 'Is the curriculum accredited?', a: 'Yes. The OLL Robotics curriculum is STEM.org accredited and is aligned with CBSE, ICSE and major State Board learning outcomes.' },
+          { q: 'Do you provide teacher training?', a: 'Yes. All partner schools get structured teacher-training sessions, ongoing pedagogy support, 24×7 WhatsApp doubt solving, and access to lesson plans through the OLL LMS.' },
+          { q: 'Has OLL been featured on national television?', a: 'Yes — OLL was featured on Shark Tank India (Season 2) and Kaun Banega Crorepati with Amitabh Bachchan.' },
+          { q: 'How does a school get started?', a: 'Book a free live demo with our school program expert. We walk you through the lab setup, syllabus, kit and outcomes tailored to your board and student count.' },
+        ]}
+        title="Robotics Foundations FAQs"
+        subtitle="Answers to common questions from principals, trustees, and STEM coordinators."
+        testid="rb-faq"
+      />
       <SchoolRelatedPrograms current="robotics-beginner" theme="light" testid="rb-related-programs" />
 
       {/* ── Sample Book flipbook lightbox — embeds the Heyzine flipbook per grade ── */}
