@@ -408,6 +408,15 @@ export default function StemPreschoolLanding() {
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800;900&family=Caveat:wght@400;700&display=swap');
+        @font-face {
+          font-family: 'Zing Rust';
+          src: url('https://customer-assets-v7afamib.emergentagent.net/job_fb8cd4bf-3b7a-429f-a2a5-3e03f993cb50/artifacts/kfh1elso_zing.rust-demo-base.otf') format('opentype');
+          font-weight: 400; font-style: normal; font-display: swap;
+        }
+        .icse-hero-h {
+          font-family: 'Zing Rust', 'Anton', sans-serif;
+          font-weight: 400; letter-spacing: 0.01em; line-height: 0.96; text-transform: uppercase;
+        }
         .icse-script { font-family: 'Caveat', cursive; font-weight: 700; letter-spacing: 0; text-transform: none; }
         .icse-nav-pill { max-width: 1220px; margin: 0 auto; background: rgba(255,255,255,0.98); backdrop-filter: saturate(180%) blur(14px); border: 1px solid rgba(10,31,68,0.08); box-shadow: 0 20px 44px rgba(10,31,68,0.12); border-radius: 999px; display:flex; align-items:center; justify-content: space-between; padding: 8px 14px 8px 18px; }
         .icse-btn { display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border-radius:999px; font-weight:700; font-size:0.82rem; letter-spacing:0.05em; text-transform:uppercase; transition:transform .2s ease, box-shadow .2s ease, background .2s ease; cursor:pointer; text-decoration:none; border:none; }
@@ -477,14 +486,18 @@ export default function StemPreschoolLanding() {
       </div>
 
       {/* ── HERO SECTION ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14" data-testid="stem-hero">
+      <section className="relative overflow-hidden pt-4 pb-16 sm:pt-8 sm:pb-20 px-4 sm:px-6 lg:px-8" data-testid="stem-hero">
         <div
-          className="rounded-[2rem] border-2 border-slate-200 p-6 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden"
-          style={{
-            background:
-              'radial-gradient(ellipse at top right, rgba(220,38,38,0.08), transparent 55%), radial-gradient(ellipse at bottom left, rgba(37,99,235,0.08), transparent 55%), #FFFFFF',
-          }}
-        >
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full opacity-25 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #DC2626 0%, transparent 70%)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-14 -right-24 w-[420px] h-[420px] rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #2563EB 0%, transparent 70%)' }}
+        />
+        <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Hero Left */}
             <div className="lg:col-span-7 space-y-5">
@@ -493,15 +506,15 @@ export default function StemPreschoolLanding() {
                 <Award className="w-4 h-4" /> STEM.org Accredited · NEP 2020 ECCE Aligned
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0A1F44] tracking-tight leading-[1.08]">
-                STEM Preschool Curriculum for{' '}
-                <span className="text-[#DC2626] italic font-serif">Jr. KG &amp; Sr. KG</span>
+              <h1 className="icse-hero-h text-[#0A1F44]" style={{ fontSize: 'clamp(2.5rem, 6vw, 4.4rem)' }}>
+                STEM Preschool
+                <span className="block text-[#DC2626]">Jr. KG &amp; Sr. KG</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+              <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl">
                 Bring <strong className="text-[#0A1F44]">100% screen-free STEAM learning</strong> to ages 3 to 5.
                 With hands-on Science Experiments, tactile Coding Bots, safe Paper Circuits, and Lego Construction,
-                children <em className="italic font-semibold text-[#0A1F44]">Think, Build, Create &amp; Innovate</em> every week.
+                children <span className="icse-script text-2xl sm:text-3xl text-[#0A1F44] px-1">Think, Build, Create &amp; Innovate</span> every week.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -558,6 +571,10 @@ export default function StemPreschoolLanding() {
                   <img
                     src={activeSlide.src}
                     alt={activeSlide.title}
+                    fetchPriority="high"
+                    decoding="sync"
+                    width="540"
+                    height="360"
                     className="w-full h-full object-cover transition-all duration-500"
                   />
                   <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />

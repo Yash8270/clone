@@ -4,15 +4,11 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { toast, Toaster } from 'sonner';
 import {
-  ArrowRight, Download, ShieldCheck, Trophy, Cpu, Code2, Brain,
-  CheckCircle2, Sparkles, Users, BookOpen, Package, Award, Star,
-  School, Heart, Play, ChevronRight, Phone, Mail, Building,
-  Layers, Radio, Gauge, Zap, Cog, Compass, Monitor, Check,
-  Printer, Wrench, Eye, Shield, DollarSign, Target, Calendar,
-  Rocket, Maximize2, X
+  ArrowRight, Download, ShieldCheck, Trophy, Cpu, CheckCircle2, Sparkles,
+  Users, BookOpen, Award, Layers, Zap, Cog, Monitor, Printer, Wrench,
+  DollarSign, Target, Calendar, Rocket, Maximize2, X, Calculator
 } from 'lucide-react';
 
 import Footer from '../../components/Footer';
@@ -31,13 +27,18 @@ const OLL_LOGO_COLOR =
 const CANONICAL_PATH =
   '/school/after-school-robo-club-robotics-ai-stem-learning-center';
 
+const BROCHURE_PDF_URL =
+  'https://drive.google.com/uc?export=download&id=1rYT5N4s6amn6EHCNhD6V83n93pOY3uH5';
+const BROCHURE_NAME =
+  'OLL-After-School-Robo-Club-Brochure.pdf';
+
 const INVENTOR_KITS = [
-  'Mars Rover',
-  'Humanoid Robot',
-  'Robotic Hand',
-  'Robotic Arm',
-  'Drone Kit',
-  'Aeromodelling Kit',
+  { name: 'Mars Rover', tag: 'Chassis & Telemetry' },
+  { name: 'Humanoid Robot', tag: '16-Servo Bipedal' },
+  { name: 'Robotic Hand', tag: 'Bionic Tendon Actuation' },
+  { name: 'Robotic Arm', tag: 'Multi-Axis Pick & Place' },
+  { name: 'Drone Kit', tag: 'Programmable Flight' },
+  { name: 'Aeromodelling Kit', tag: 'Aerodynamics & Lift' },
 ];
 
 const AFTERSCHOOL_FAQS = [
@@ -63,168 +64,69 @@ const AFTERSCHOOL_FAQS = [
   },
 ];
 
-const BROCHURE_PDF_URL =
-  'https://drive.google.com/uc?export=download&id=1rYT5N4s6amn6EHCNhD6V83n93pOY3uH5';
-const BROCHURE_NAME =
-  'OLL-After-School-Robo-Club-Brochure.pdf';
-
-const ASC_HERO_SLIDES = [
+const AGE_BANDS = [
   {
-    badge: 'Turnkey Robo Club · Ages 3–16',
-    tag: 'After-School Innovation Hub',
-    title: 'Transform Campus Classrooms',
-    subtitle: 'Robotics, AI, 3D Printing & Coding Center Outside Regular Hours',
-    src: '/school/afterschool/asc_page_1.webp',
-    highlight: 'Zero Capex Model',
-    edition: 'Revenue Share',
-  },
-  {
-    badge: 'Complete Physical Ecosystem',
-    tag: 'Turnkey Hardware & Kits',
-    title: 'Hardware, LMS & Curriculum',
-    subtitle: '3D Printers, Laser Cutters, Electronics & Age-Wise Workbooks',
-    src: '/school/afterschool/asc_page_4.webp',
-    highlight: '6 Pillars Turnkey',
-    edition: 'Full Operations',
-  },
-  {
-    badge: 'Industrial Prototyping Space',
-    tag: 'Modern Lab Fit-Out',
-    title: 'Complete RoboLab Physical Layout',
-    subtitle: 'Robotics Arenas, Coding Workstations & Tool Pegboards',
-    src: '/school/afterschool/asc_page_6.webp',
-    highlight: 'Safety & Tools',
-    edition: '40+ Students',
-  },
-];
-
-const SHARK_TANK_IMG =
-  'https://customer-assets.emergentagent.com/job_bd46440b-dd5c-4da0-88ea-ad65b8f91d70/artifacts/1a3c9g9x_KBC%20%26%20Shark%20Tank%20Website.png';
-const SHARK_TANK_YT = 'https://www.youtube.com/watch?v=aVzl6yzPPTw';
-const KBC_YT = 'https://www.youtube.com/watch?v=8M3A_InpVKw&t=883s';
-
-const PILLARS = [
-  {
-    title: 'Utilise Space to Generate Revenue',
-    highlight: 'New Income Stream',
-    desc: 'Turn unutilised school classrooms after hours and on weekends into a high-margin, recurring revenue generator for your school.',
-    icon: DollarSign,
-    color: '#059669',
-    bg: '#ECFDF5'
-  },
-  {
-    title: 'Prepare Students for Global Competitions',
-    highlight: 'IIT Bombay Grand Finale',
-    desc: 'Equip learners with hands-on technical skills to win at WRO, Robo Sumo, IIT Bombay Techfest, and national STEM Olympiads.',
-    icon: Trophy,
+    age: 'Ages 3–6',
+    band: 'PLAY & EXPLORE',
+    sub: 'Fine Motor · Early Logic · Tactile Play',
     color: '#D97706',
-    bg: '#FFFBEB'
-  },
-  {
-    title: 'Open to Outside Students & Boost Admissions',
-    highlight: 'Admissions Magnet',
-    desc: 'Host evening and weekend batches welcoming students from nearby schools, establishing your campus as the neighborhood tech hub.',
-    icon: Users,
-    color: '#0284C7',
-    bg: '#F0F9FF'
-  },
-  {
-    title: 'Position School Brand as Futuristic',
-    highlight: 'Modern STEM Brand',
-    desc: 'Enhance your institution’s standing among parents as an innovative, forward-looking school pioneering AI, 3D printing, and Robotics.',
-    icon: Rocket,
-    color: '#7C3AED',
-    bg: '#F5F3FF'
-  }
-];
-
-const ECOSYSTEM_ITEMS = [
-  {
-    title: 'Robotics & Innovation Kits',
-    desc: 'Hands-on builds, modular coding hubs, microcontrollers, motors and real-world mechanisms.',
-    icon: Cpu
-  },
-  {
-    title: 'Advanced Learning Stations',
-    desc: 'Dedicated zones for 3D printing, laser cutting, electronics soldering, and AI vision computing.',
-    icon: Monitor
-  },
-  {
-    title: 'Structured Curriculum & Books',
-    desc: 'Age-appropriate course books, step-by-step schematics, student workbooks, and project guides.',
-    icon: BookOpen
-  },
-  {
-    title: 'Teacher Training & Support',
-    desc: 'Master trainers certify your educators or OLL supplies certified instructors directly to your school.',
-    icon: Award
-  },
-  {
-    title: 'Digital Learning & LMS',
-    desc: 'Cloud platform with video lessons, assessment tracking, attendance, and student progress reports.',
-    icon: Layers
-  },
-  {
-    title: 'Turnkey Setup & Operations',
-    desc: 'From 3D printers and pegboards to branding signboards, arenas, and ongoing tool replenishments.',
-    icon: ShieldCheck
-  }
-];
-
-const AGE_PATHWAYS = [
-  {
-    age: 'Age 3–6',
-    band: 'EXPLORE & DISCOVER',
-    sub: 'Hands-on · Play-based · Sensory & Cognitive',
-    color: '#0284C7',
+    tint: '#FEF3C7',
     points: [
-      'Early building mechanisms & tactile blocks',
-      'Pattern recognition & screen-free coding logic',
-      'Fun motorized animals & automated movement',
-      'Fine motor skills & collaborative creativity'
-    ]
+      'Screen-free sequencing & tangible coding tiles',
+      'Simple magnetic gears, axles & structural balance models',
+      '3D Pen tactile shapes & sensory craft circuits',
+      'Confidence through weekly Show & Tell mini-presentations',
+    ],
   },
   {
-    age: 'Age 7–11',
+    age: 'Ages 7–11',
     band: 'BUILD & CREATE',
-    sub: 'Projects · Coding · Robotics · Designing',
+    sub: 'Projects · Block Coding · Sensors · 3D Design',
     color: '#059669',
+    tint: '#DCFCE7',
     points: [
-      'Block-based programming with Scratch & Blockly',
+      'Block-based programming with Scratch & Blockly robotics',
       'Sensor-activated rovers, obstacle avoiders & light trackers',
-      '3D Pen sculpting & spatial geometry principles',
-      'Mechanical advantage: gears, pulleys & torque'
-    ]
+      '3D Pen sculpting & Tinkercad spatial modeling',
+      'Mechanical advantage: gears, pulleys, cams & torque',
+    ],
   },
   {
-    age: 'Age 12–16',
+    age: 'Ages 12–16',
     band: 'INNOVATE & APPLY',
-    sub: 'Advanced Projects · Python · AI · 3D Printing',
+    sub: 'Python · AI Vision · CAD & 3D Printing · Drones',
     color: '#DC2626',
+    tint: '#FEE2E2',
     points: [
-      'Python coding, microcontrollers (ESP32, Arduino, Raspberry Pi)',
-      'Computer vision, face detection & voice AI assistants',
-      'Precision 3D printing & CAD modeling prototypes',
-      'Competition rovers, drones & IoT smart devices'
-    ]
-  }
+      'Python coding + ESP32, Arduino & Raspberry Pi GPIO',
+      'Computer vision, face tracking & voice AI assistants',
+      'Precision 3D printing, laser cutting & PCB prototyping',
+      'National competition rovers for Techfest IIT Bombay',
+    ],
+  },
 ];
 
 const LAB_EQUIPMENT = [
-  { name: '3D Printer', desc: 'High-speed FDM 3D printer with large build volume, auto bed leveling & precision nozzle.' },
-  { name: '3D Printing Filament', desc: '1.75 mm eco-friendly PLA filament in multiple vibrant colors for durable student models.' },
-  { name: 'Laser Cutting Machine', desc: 'High-precision 0.1 mm cutter for engraving and slicing wood, acrylic and foam boards.' },
-  { name: 'Component Storage Organizer', desc: 'Durable multi-compartment drawers for sorting motors, sensors, wires and screws.' },
-  { name: 'LCD 3D Pens', desc: 'Adjustable speed & temperature pens with auto-sleep for rapid 3D sketching.' },
-  { name: 'All-in-One PC Station', desc: 'Intel Core i5, 16 GB RAM, 512 GB SSD, 20" HD display with Wi-Fi & preloaded IDEs.' },
-  { name: 'Raspberry Pi AI Vision Kit', desc: 'Raspberry Pi board with camera module, sensor breakouts, and edge AI runtime.' },
-  { name: '360° Security Camera', desc: '3MP smart cloud CCTV camera ensuring safety and monitoring in the lab.' },
-  { name: '565-Piece Mechanical Tool Set', desc: 'Screwdrivers, hex keys, pliers, nuts, bolts, washers, and multi-hardware kits.' },
-  { name: '15-in-1 Electronics Station', desc: 'Soldering station, lead-free solder wire, digital multimeter, hot glue gun, tweezers.' },
-  { name: 'Wall Pegboards & Organizers', desc: '28-bin wall-mounted organizational boards keeping tools neat and accessible.' },
-  { name: 'Acrylic Station Signage', desc: 'Professional acrylic zone signage designating 3D Printing, Code, and Electronics bays.' },
-  { name: '360° Space Sky Projector', desc: 'Immersive galaxy ambient lighting creating an inspiring tech studio environment.' },
-  { name: 'Competition Arena & Mats', desc: 'Standardized arena mats for Robo Football, Line-Follower, and Sumo Bot matches.' }
+  { cat: 'fab', name: 'High-Speed FDM 3D Printer', desc: 'Large build volume, auto bed leveling & precision brass nozzle for rapid student prototyping.' },
+  { cat: 'fab', name: '0.1 mm Laser Cutting Machine', desc: 'Precision laser cutter/engraver for birch plywood, acrylic enclosures & rover chassis.' },
+  { cat: 'fab', name: '1.75 mm PLA Filament Bank', desc: 'Eco-friendly multi-color PLA spools fueling continuous student builds.' },
+  { cat: 'fab', name: 'LCD 3D Printing Pens', desc: 'Variable speed & temperature control pens with auto-sleep for safe rapid 3D sketching.' },
+  { cat: 'ai', name: 'All-in-One Core i5 PC Stations', desc: '16 GB RAM, 512 GB SSD, 20" HD displays preloaded with Python, Arduino & CAD suites.' },
+  { cat: 'ai', name: 'Raspberry Pi AI Vision Kits', desc: 'Raspberry Pi compute + camera modules + sensor breakouts for edge computer vision.' },
+  { cat: 'elec', name: '15-in-1 Electronics Station', desc: 'Soldering irons, lead-free solder, digital multimeters, hot-glue stations & ESD tweezers.' },
+  { cat: 'elec', name: '565-Piece Mechanical Tool Set', desc: 'Precision screwdrivers, hex keys, pliers, wrenches & fasteners for every hardware build.' },
+  { cat: 'elec', name: 'Component Drawer Organizers', desc: 'Labeled modular drawers organizing motors, servos, ESP32s & ultrasonic sensors.' },
+  { cat: 'arena', name: 'Competition Arena & Track Mats', desc: 'Official Robo Sumo, Line-Follower & Robo Football arenas ready for inter-school battles.' },
+  { cat: 'arena', name: '28-Bin Wall Pegboard Bay', desc: 'Ergonomic wall-mounted pegboards + acrylic zone headers for a clean studio layout.' },
+  { cat: 'arena', name: '360° Smart CCTV & Space Lighting', desc: '3MP cloud security monitoring paired with immersive 360° space studio ambiance.' },
+];
+
+const EQUIPMENT_TABS = [
+  { id: 'all', label: 'All 12 Core Bays' },
+  { id: 'fab', label: '3D Printing & Laser' },
+  { id: 'ai', label: 'AI & Computing' },
+  { id: 'elec', label: 'Electronics & Tools' },
+  { id: 'arena', label: 'Arenas & Safety' },
 ];
 
 const SPECIALISED_COURSES = [
@@ -235,14 +137,14 @@ const SPECIALISED_COURSES = [
   { name: 'AI & Drone Building (Tello)', duration: '4–6 Weeks', fee: '₹4,999', tag: 'Aeromodelling' },
   { name: 'PCB Designing & Making', duration: '4 Weeks', fee: '₹4,999', tag: 'Hardware' },
   { name: '3D Designing & 3D Printing', duration: '4–6 Weeks', fee: '₹4,999', tag: 'CAD & Fab' },
-  { name: 'Competitive Specific Training', duration: '6–8 Weeks', fee: '₹4,999', tag: 'Olympiad/Techfest' },
+  { name: 'Competition Bootcamp', duration: '6–8 Weeks', fee: '₹4,999', tag: 'IITB Techfest' },
 ];
 
 export default function AfterSchoolClubLanding() {
-  const navigate = useNavigate();
   const [gateOpen, setGateOpen] = useState(false);
-  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
-  const [activeSlide, setActiveSlide] = useState(1);
+  const [activeEquipTab, setActiveEquipTab] = useState('all');
+  const [activeAgeIdx, setActiveAgeIdx] = useState(1);
+  const [studentsCount, setStudentsCount] = useState(60);
   const [previewImage, setPreviewImage] = useState(null);
 
   useSchoolPageSeo({
@@ -277,15 +179,6 @@ export default function AfterSchoolClubLanding() {
     window.scrollTo(0, 0);
   }, []);
 
-  // Auto-rotate hero slider
-  useEffect(() => {
-    const id = setInterval(() => {
-      setActiveSlideIdx((i) => (i + 1) % ASC_HERO_SLIDES.length);
-    }, 4500);
-    return () => clearInterval(id);
-  }, []);
-
-  // Listen for ESC to close zoom modal
   useEffect(() => {
     if (!previewImage) return;
     const onKey = (e) => { if (e.key === 'Escape') setPreviewImage(null); };
@@ -293,15 +186,13 @@ export default function AfterSchoolClubLanding() {
     return () => window.removeEventListener('keydown', onKey);
   }, [previewImage]);
 
-  const activeHeroSlide = ASC_HERO_SLIDES[activeSlideIdx];
-
   const [form, setForm] = useState({
-    school_name: '', contact_name: '', phone: '', email: '', city: '', model: 'School-Managed Model', message: ''
+    school_name: '', contact_name: '', phone: '', email: '', city: '', model: 'School-Managed Model', message: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleChange = (e) => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -321,8 +212,8 @@ export default function AfterSchoolClubLanding() {
           phone: form.phone.trim(),
           city: form.city.trim() || 'Not specified',
           source: 'after_school_robo_club_landing',
-          notes: `Model Preference: ${form.model}. Message: ${form.message.trim() || 'Interested in After-School Robo Club setup'}`
-        })
+          notes: `Model Preference: ${form.model}. Message: ${form.message.trim() || 'Interested in After-School Robo Club setup'}`,
+        }),
       });
       setSubmitted(true);
       toast.success('Inquiry submitted! Our Club Director will contact you within 24 hours.');
@@ -333,14 +224,19 @@ export default function AfterSchoolClubLanding() {
     }
   };
 
-  const breadcrumbs = [
-    { label: 'Home', href: '/' },
-    { label: 'For Schools', href: '/school-offerings' },
-    { label: 'After-School Robo Club' }
-  ];
+  const filteredEquipment = activeEquipTab === 'all'
+    ? LAB_EQUIPMENT
+    : LAB_EQUIPMENT.filter((item) => item.cat === activeEquipTab);
+
+  const estMonthlyGross = studentsCount * 2000;
+  const estAnnualGross = estMonthlyGross * 12;
 
   return (
-    <div className="min-h-screen relative icse-page bg-slate-50 text-slate-800" style={{ fontFamily: "'Proxima Nova', 'Montserrat', system-ui, sans-serif" }}>
+    <div
+      className="min-h-screen relative icse-page"
+      style={{ background: '#FAFBFD', color: '#0F1E33', fontFamily: "'Proxima Nova', 'Montserrat', system-ui, sans-serif" }}
+      data-testid="afterschool-landing"
+    >
       <Toaster position="top-right" richColors />
 
       <style>{`
@@ -350,1068 +246,539 @@ export default function AfterSchoolClubLanding() {
           src: url('https://customer-assets-v7afamib.emergentagent.net/job_fb8cd4bf-3b7a-429f-a2a5-3e03f993cb50/artifacts/kfh1elso_zing.rust-demo-base.otf') format('opentype');
           font-weight: 400; font-style: normal; font-display: swap;
         }
-        @keyframes icseFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-7px); }
+        .icse-hero-h {
+          font-family: 'Zing Rust', 'Anton', sans-serif;
+          font-weight: 400; letter-spacing: 0.01em; line-height: 0.96; text-transform: uppercase;
         }
-        @keyframes icseSpinSlow {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+        .icse-script { font-family: 'Caveat', cursive; font-weight: 700; letter-spacing: 0; text-transform: none; }
+        .rb-h2 { font-family: 'Proxima Nova', 'Montserrat', system-ui, sans-serif; font-weight: 300; letter-spacing: -0.015em; line-height: 1.06; }
+        .icse-nav-pill {
+          max-width: 1220px; margin: 0 auto; background: rgba(255,255,255,0.96);
+          backdrop-filter: saturate(180%) blur(14px); border: 1px solid rgba(10,31,68,0.08);
+          box-shadow: 0 20px 44px rgba(10,31,68,0.12); border-radius: 999px;
+          display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 8px 18px;
         }
-        .icse-anim-float { animation: icseFloat 4s ease-in-out infinite; }
-        .icse-anim-spin { animation: icseSpinSlow 22s linear infinite; }
-        .icse-script {
-          font-family: 'Caveat', cursive;
-          font-weight: 700;
-          letter-spacing: 0;
-          text-transform: none;
+        .icse-btn {
+          display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px;
+          border-radius: 999px; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.05em;
+          text-transform: uppercase; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+          cursor: pointer; text-decoration: none; border: none;
         }
-        .icse-nav-pill { max-width: 1220px; margin: 0 auto; background: rgba(255,255,255,0.98); backdrop-filter: saturate(180%) blur(14px); border: 1px solid rgba(10,31,68,0.08); box-shadow: 0 20px 44px rgba(10,31,68,0.12); border-radius: 999px; display:flex; align-items:center; justify-content: space-between; padding: 8px 14px 8px 18px; }
-        .icse-btn     { display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border-radius:999px; font-weight:700; font-size:0.82rem; letter-spacing:0.05em; text-transform:uppercase; transition:transform .2s ease, box-shadow .2s ease, background .2s ease; cursor:pointer; text-decoration:none; border:none; }
-        .icse-btn.primary { background:#DC2626; color:#fff; box-shadow:0 14px 28px rgba(220,38,38,0.28); }
-        .icse-btn.primary:hover { background:#B91C1C; transform:translateY(-1px); }
-        .icse-btn.outline { background:#fff; color:#0A1F44; border:1.5px solid #0A1F44; }
-        .icse-btn.outline:hover { background:#0A1F44; color:#fff; }
+        .icse-btn.primary { background: #DC2626; color: #fff; box-shadow: 0 14px 28px rgba(220,38,38,0.28); }
+        .icse-btn.primary:hover { background: #B91C1C; transform: translateY(-1px); }
+        .icse-btn.outline { background: #fff; color: #0A1F44; border: 1.5px solid #0A1F44; }
+        .icse-btn.outline:hover { background: #0A1F44; color: #fff; }
         .icse-mobile-cta {
           position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
           padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0));
-          display: none;
-          gap: 8px;
-          background: rgba(255,255,255,0.96);
-          backdrop-filter: saturate(180%) blur(14px);
-          border-top: 1px solid rgba(10,31,68,0.08);
-          box-shadow: 0 -12px 32px rgba(10,31,68,0.10);
+          display: none; gap: 8px;
+          background: rgba(255,255,255,0.96); backdrop-filter: saturate(180%) blur(14px);
+          border-top: 1px solid rgba(10,31,68,0.08); box-shadow: 0 -12px 32px rgba(10,31,68,0.10);
         }
         .icse-mobile-cta .icse-btn { flex: 1; justify-content: center; padding: 12px 14px !important; font-size: 0.75rem !important; }
         @media (max-width: 640px) {
-          .icse-nav-pill { padding: 6px 10px 6px 12px; }
-          .icse-nav-pill img { height: 34px !important; }
           .icse-page { padding-bottom: 84px; }
           .icse-btn { padding: 12px 18px !important; font-size: 0.78rem !important; }
-          .icse-btn.primary, .icse-btn.outline { min-height: 46px; }
           .icse-mobile-cta { display: flex; }
         }
       `}</style>
 
-      {/* ── Sticky Nav (desktop/tablet only — mobile uses the sticky bottom CTA bar). ─── */}
+      {/* ── Sticky Nav ── */}
       <nav className="fixed top-3 left-0 right-0 z-50 px-3 hidden sm:block" data-testid="afterschool-nav">
         <div className="icse-nav-pill">
           <a href="/" className="flex items-center gap-3">
-            <img src={OLL_LOGO_COLOR} alt="OLL — Skills for All logo · Official After-School Robo Club partner" className="h-9 sm:h-10 w-auto" />
+            <img src={OLL_LOGO_COLOR} alt="OLL — After-School Robo Club" className="h-9 sm:h-10 w-auto" />
             <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-[#0A1F44] border-l border-slate-200 pl-3 leading-tight">
-              After-School Robo Club<br/>Robotics &amp; AI Center
+              After-School Robo Club<br />Ages 3–16 · In-School Hub
             </span>
           </a>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setGateOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0A1F44] px-3 py-2 rounded-full hover:bg-slate-100 transition"
-              data-testid="afterschool-download-brochure">
-              <Download className="w-3.5 h-3.5" /> Download Brochure
+            <a href="#robolab-equipment" className="hidden lg:inline-flex text-[11px] font-bold uppercase tracking-wider text-[#0A1F44] px-3 py-2 rounded-full hover:bg-slate-100 transition">
+              RoboLab Specs
+            </a>
+            <a href="#models-pricing" className="hidden lg:inline-flex text-[11px] font-bold uppercase tracking-wider text-[#0A1F44] px-3 py-2 rounded-full hover:bg-slate-100 transition">
+              Revenue Models
+            </a>
+            <button type="button" onClick={() => setGateOpen(true)} className="hidden md:inline-flex text-[11px] font-bold uppercase tracking-wider text-[#DC2626] px-3 py-2 rounded-full hover:bg-red-50 transition border-none bg-transparent cursor-pointer">
+              Brochure PDF
             </button>
-            <a href="#inquiry" className="icse-btn primary" style={{ padding: '10px 20px', fontSize: '0.72rem' }} data-testid="afterschool-header-demo">
-              Setup Club <ArrowRight className="w-3.5 h-3.5" />
+            <a href="#inquiry" className="icse-btn primary" style={{ padding: '10px 20px', fontSize: '0.72rem' }} data-testid="afterschool-nav-cta">
+              Launch Club <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
       </nav>
 
-      {/* ── Visible breadcrumb trail (with top padding to account for fixed floating pill nav) ── */}
-      <div style={{ paddingTop: 'clamp(2.5rem, 8vw, 5.5rem)' }}>
+      {/* ── Breadcrumbs ── */}
+      <div style={{ paddingTop: 'clamp(1.25rem, 6vw, 5.25rem)' }}>
         <SchoolBreadcrumbs
-          items={breadcrumbs}
-          schemaId="afterschool-breadcrumbs-schema"
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'For Schools', href: '/school-offerings' },
+            { label: 'After-School Robo Club' },
+          ]}
+          theme="light"
           testid="afterschool-breadcrumbs"
+          schemaId="afterschool-breadcrumb-schema"
         />
       </div>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-6 pb-16 lg:py-20 bg-gradient-to-b from-white via-slate-50 to-red-50/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left Column: Headings & Call to Actions */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="icse-script text-[#DC2626] text-3xl mb-1">monetize &amp; innovate</div>
-              <div className="inline-flex items-center gap-2 bg-red-100/80 border border-red-200 text-red-800 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold">
-                <Sparkles className="w-4 h-4 text-red-600" />
-                <span>Creating Next-Gen Leaders · Robotics & AI Learning Center</span>
-              </div>
+      {/* ── OPEN EDITORIAL HERO (Instant-load visual + Interactive Campus Revenue Calculator) ── */}
+      <header className="relative overflow-hidden pt-4 pb-16 sm:pt-8 sm:pb-24 px-4 sm:px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -left-20 w-[440px] h-[440px] rounded-full opacity-25 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #EF4444 0%, transparent 70%)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-10 -right-16 w-[440px] h-[440px] rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #1E3A8A 0%, transparent 70%)' }}
+        />
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black text-slate-900 tracking-tight leading-[1.1]">
-                AFTER-SCHOOL <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-600 to-red-700">
-                  ROBO CLUB
-                </span>
-              </h1>
-
-              <p className="text-lg sm:text-xl font-bold text-slate-700 italic">
-                "Build. Code. Create. Innovate."
-              </p>
-
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed italic">
-                An OLL-powered Robotics & Technology Club right within your school campus. Transform available space outside regular hours into a cutting-edge hub for <strong className="not-italic text-slate-900">Robotics, Coding, AI, and 3D Design</strong>.
-              </p>
-
-              {/* 4 Feature Badges */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                {[
-                  { label: 'Robotics', icon: Cpu, color: 'text-red-600 bg-red-50 border-red-200' },
-                  { label: 'Coding', icon: Code2, color: 'text-blue-600 bg-blue-50 border-blue-200' },
-                  { label: 'AI & Vision', icon: Brain, color: 'text-purple-600 bg-purple-50 border-purple-200' },
-                  { label: '3D Design', icon: Printer, color: 'text-amber-600 bg-amber-50 border-amber-200' }
-                ].map((item, i) => (
-                  <div key={i} className={`p-3 rounded-xl border flex flex-col items-center text-center gap-1.5 ${item.color}`}>
-                    <item.icon className="w-5 h-5" />
-                    <span className="text-xs font-bold text-slate-900">{item.label}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-4 pt-3">
-                <a
-                  href="#inquiry"
-                  className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white px-7 py-3.5 rounded-2xl font-bold text-base shadow-xl shadow-red-500/25 flex items-center gap-2 transition"
-                >
-                  Launch Club at Your School
-                  <ArrowRight className="w-5 h-5" />
-                </a>
-
-                <button
-                  onClick={() => setGateOpen(true)}
-                  className="bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 px-6 py-3.5 rounded-2xl font-bold text-base flex items-center gap-2 shadow-sm transition"
-                >
-                  <Download className="w-5 h-5 text-red-600" />
-                  Download Club Brochure
-                </button>
-              </div>
-
-              {/* Trust Micro-bar */}
-              <div className="flex flex-wrap items-center gap-6 pt-3 text-xs font-semibold text-slate-500 border-t border-slate-200">
-                <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-emerald-600" /> STEM.org Accredited</span>
-                <span className="flex items-center gap-1.5"><Trophy className="w-4 h-4 text-amber-500" /> IIT Bombay Finale</span>
-                <span className="flex items-center gap-1.5"><School className="w-4 h-4 text-blue-600" /> 400+ Partner Schools</span>
-              </div>
+        <div className="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Hero Copy */}
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-[#DC2626] px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+              <Rocket className="w-4 h-4" />
+              Turnkey Evening &amp; Weekend Innovation Hub
             </div>
 
-            {/* Right Column: Hero Floating Card with ambient glow, counter, full cover image */}
-            <div className="lg:col-span-5 relative">
-              {/* Ambient blur glow behind card */}
-              <div
-                className="absolute -inset-4 rounded-[2.5rem] opacity-35 blur-2xl pointer-events-none icse-anim-spin"
-                style={{
-                  background: 'conic-gradient(from 0deg, #DC2626, #F97316, #DC2626, #B91C1C, #DC2626)',
-                }}
-              />
+            <h1 className="icse-hero-h text-[#0A1F44]" style={{ fontSize: 'clamp(2.5rem, 6vw, 4.4rem)' }}>
+              After-School
+              <span className="block text-[#DC2626]">Robo Club</span>
+            </h1>
 
-              <div
-                className="relative bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-5 border-2 border-red-100 shadow-2xl icse-anim-float transition-all duration-300"
-                style={{
-                  boxShadow: '0 25px 60px -15px rgba(220, 38, 38, 0.22), 0 0 0 1px rgba(220, 38, 38, 0.08)',
-                }}
+            <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-xl">
+              <span className="icse-script text-2xl sm:text-3xl text-[#0A1F44] mr-1.5">Monetize idle classrooms</span>
+              with a full Robotics, AI Vision, Python &amp; 3D Printing center for Ages 3–16 — attracting neighborhood students with zero operational burden.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a href="#inquiry" className="icse-btn primary" data-testid="afterschool-hero-cta">
+                Partner With OLL <ArrowRight className="w-4 h-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setGateOpen(true)}
+                className="icse-btn outline"
+                data-testid="afterschool-brochure-btn"
               >
-                {/* Header pill badge + counter */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#DC2626] bg-red-50 border border-red-200/80 px-3 py-1 rounded-full shadow-sm">
-                    <Sparkles size={11} className="text-[#DC2626]" />
-                    {activeHeroSlide.badge}
-                  </span>
-                  <span className="text-[11px] font-black tracking-widest text-slate-400 font-mono">
-                    {String(activeSlideIdx + 1).padStart(2, '0')} / {String(ASC_HERO_SLIDES.length).padStart(2, '0')}
-                  </span>
-                </div>
+                <Download className="w-4 h-4" /> Download Club Brochure
+              </button>
+            </div>
 
-                {/* Full-Cover Hero Visual Box */}
-                <div
-                  onClick={() => setPreviewImage({
-                    src: activeHeroSlide.src,
-                    title: activeHeroSlide.title,
-                    caption: `${activeHeroSlide.badge} — ${activeHeroSlide.subtitle}`
-                  })}
-                  className="relative rounded-2xl overflow-hidden w-full h-[380px] sm:h-[420px] shadow-md bg-slate-900 group cursor-pointer"
-                  title="Click to view full size"
-                >
-                  <img
-                    src={activeHeroSlide.src}
-                    alt={activeHeroSlide.title}
-                    className="w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 via-black/20 to-transparent pointer-events-none" />
-                  <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center rounded-2xl">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
-                      <Maximize2 size={13} className="text-[#DC2626]" /> Tap to Inspect Slide
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+              {[
+                { val: 'Ages 3–16', lbl: '3 Learning Stages' },
+                { val: '0% Royalty', lbl: 'School-Managed' },
+                { val: '14 Tools', lbl: '3D Print + Laser' },
+                { val: 'IIT Bombay', lbl: 'Techfest Finale' },
+              ].map((s) => (
+                <div key={s.lbl} className="bg-white/95 border border-slate-200 rounded-2xl p-3 shadow-sm">
+                  <div className="font-black text-[#0A1F44] text-base sm:text-lg leading-tight">{s.val}</div>
+                  <div className="text-[11px] font-semibold text-slate-500 mt-0.5">{s.lbl}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column: Instant Hero Photo (27KB WebP, fetchPriority="high") + Interactive Club Revenue Estimator */}
+          <div className="lg:col-span-6">
+            <div className="rounded-[2rem] bg-white border border-slate-200 shadow-[0_28px_70px_rgba(10,31,68,0.12)] overflow-hidden">
+              {/* Crisp Top Visual Banner (loads in <40ms, zero heavy PDF render) */}
+              <div className="relative h-56 sm:h-64 bg-gradient-to-br from-[#0A1F44] via-[#1E293B] to-[#0F172A] overflow-hidden">
+                <img
+                  src="/franchise/hero-kid.webp"
+                  alt="Students building robots and 3D prototypes at OLL After-School Robo Club"
+                  fetchPriority="high"
+                  decoding="sync"
+                  width="640"
+                  height="380"
+                  className="w-full h-full object-cover object-center opacity-85"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F44] via-[#0A1F44]/35 to-transparent flex flex-col justify-between p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="bg-amber-400 text-[#0A1F44] text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
+                      450–600 sq ft Campus Space
                     </span>
-                  </div>
-                </div>
-
-                {/* Info / Metadata Row */}
-                <div className="mt-4 pt-3.5 border-t border-red-100 flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-[#DC2626]">
-                      {activeHeroSlide.tag}
-                    </div>
-                    <div className="text-[#0A1F44] font-black text-base sm:text-lg leading-tight mt-0.5 truncate">
-                      {activeHeroSlide.title}
-                    </div>
-                    <div className="text-xs text-slate-500 font-semibold mt-0.5 truncate italic">
-                      {activeHeroSlide.subtitle}
-                    </div>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <div className="inline-block bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
-                      {activeHeroSlide.highlight}
-                    </div>
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
-                      {activeHeroSlide.edition}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Carousel Indicator Dots */}
-                <div className="flex items-center justify-center gap-1.5 mt-4">
-                  {ASC_HERO_SLIDES.map((_, idx) => (
                     <button
-                      key={idx}
                       type="button"
-                      onClick={() => setActiveSlideIdx(idx)}
-                      aria-label={`Go to slide ${idx + 1}`}
-                      className={`transition-all duration-300 cursor-pointer border-none p-0 ${
-                        activeSlideIdx === idx
-                          ? 'w-6 h-2 rounded-full bg-[#DC2626]'
-                          : 'w-2 h-2 rounded-full bg-slate-300 hover:bg-slate-400'
-                      }`}
-                    />
-                  ))}
+                      onClick={() =>
+                        setPreviewImage({
+                          src: '/school/afterschool/asc_page_6.webp',
+                          title: 'Complete RoboLab 3D Architectural Layout',
+                          caption: '3D Printing, Laser Cutting, Electronics, Coding PCs & Competition Arena zones.',
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20 cursor-pointer"
+                    >
+                      <Maximize2 className="w-3 h-3" /> Lab Blueprint
+                    </button>
+                  </div>
+                  <div className="text-white">
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-rose-300">Evening &amp; Weekend Cohorts</div>
+                    <div className="text-lg sm:text-xl font-black leading-tight">In-School Robotics, AI &amp; Prototyping Center</div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-          </div>
-        </div>
-      </section>
+              {/* Interactive Campus Revenue Simulator */}
+              <div className="p-6 sm:p-7 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0A1F44]">
+                    <Calculator className="w-4 h-4 text-[#DC2626]" /> Live Campus Batch Simulator
+                  </div>
+                  <span className="text-xs font-bold text-[#DC2626] bg-red-50 px-2.5 py-0.5 rounded-full">
+                    {studentsCount} Learners / Month
+                  </span>
+                </div>
 
-      {/* Trust Stats Bar */}
-      <section className="bg-white border-y border-slate-200 py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div>
-              <p className="text-3xl sm:text-4xl font-black text-slate-900">400+</p>
-              <p className="text-xs sm:text-sm font-bold text-slate-500 mt-1 uppercase tracking-wide">Schools Across India</p>
-            </div>
-            <div>
-              <p className="text-3xl sm:text-4xl font-black text-red-600">1.55 Lac+</p>
-              <p className="text-xs sm:text-sm font-bold text-slate-500 mt-1 uppercase tracking-wide">Learners Impacted</p>
-            </div>
-            <div>
-              <p className="text-3xl sm:text-4xl font-black text-slate-900">12,500+</p>
-              <p className="text-xs sm:text-sm font-bold text-slate-500 mt-1 uppercase tracking-wide">Educators Trained</p>
-            </div>
-            <div>
-              <p className="text-3xl sm:text-4xl font-black text-slate-900">35+ Cities</p>
-              <p className="text-xs sm:text-sm font-bold text-slate-500 mt-1 uppercase tracking-wide">Pan-India Presence</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 1: Why an After-School Robo Club? (4 Pillars) */}
-      <section className="py-16 sm:py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="icse-script text-[#DC2626] text-3xl mb-1">strategic advantages</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-100/70 px-3 py-1 rounded-full">
-              Strategic Advantages for Schools
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
-              Why Launch an After-School Robo Club?
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-3 italic">
-              Turn your school’s skills, space, and innovation into real revenue and prestige.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {PILLARS.map((pillar, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-              >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div
-                      className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110"
-                      style={{ backgroundColor: pillar.bg, color: pillar.color }}
-                    >
-                      <pillar.icon className="w-6 h-6" />
+                  <input
+                    type="range"
+                    min={20}
+                    max={200}
+                    step={10}
+                    value={studentsCount}
+                    onChange={(e) => setStudentsCount(Number(e.target.value))}
+                    aria-label="Enrolled students per month"
+                    className="w-full accent-[#DC2626] cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[11px] text-slate-400 font-semibold mt-1">
+                    <span>20 learners (1 weekend cohort)</span>
+                    <span>200 learners (Multi-batch hub)</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+                    <div className="text-[11px] font-bold text-slate-500 uppercase">Est. Monthly Club Fee Pool</div>
+                    <div className="text-xl sm:text-2xl font-black text-[#0A1F44] mt-0.5">
+                      ₹{estMonthlyGross.toLocaleString('en-IN')}
                     </div>
-                    <span
-                      className="text-xs font-bold px-3 py-1 rounded-full"
-                      style={{ backgroundColor: pillar.bg, color: pillar.color }}
-                    >
-                      {pillar.highlight}
-                    </span>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">{pillar.title}</h3>
-                  <p className="text-slate-600 text-sm leading-relaxed italic">{pillar.desc}</p>
+                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5">
+                    <div className="text-[11px] font-bold text-emerald-700 uppercase">Annual Center Run-Rate</div>
+                    <div className="text-xl sm:text-2xl font-black text-emerald-700 mt-0.5">
+                      ₹{(estAnnualGross / 100000).toFixed(1)} Lakhs
+                    </div>
+                  </div>
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-bold text-slate-500">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 mr-2" />
-                  Zero capital burden on management
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Full slide visual card */}
-          <div
-            onClick={() => setPreviewImage({
-              src: '/school/afterschool/asc_page_3.webp',
-              title: 'Why Launch an After-School Robo Club? — 4 Strategic Pillars',
-              caption: 'Monetize spare classrooms after hours, prepare students for global championships, boost admissions, and build a futuristic school brand.'
-            })}
-            className="mt-12 rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-white p-3 sm:p-5 cursor-pointer group relative"
-            title="Click to zoom full slide"
-          >
-            <div className="relative overflow-hidden rounded-2xl">
-              <img
-                src="/school/afterschool/asc_page_3.webp"
-                alt="Why an After-School Robo Club Slide"
-                className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                  <Maximize2 size={14} className="text-[#DC2626]" /> Click to Zoom Full Blueprint
-                </span>
+                <p className="text-[11px] text-slate-500 leading-snug">
+                  Simulated at ₹2,000/mo All-in-One Future Skills rate. Choose School-Managed (0% royalty) or OLL-Managed (turnkey revenue share).
+                </p>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* Section 2: Complete Robo Club Ecosystem */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="icse-script text-[#2563EB] text-3xl mb-1">turnkey components</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-100 px-3 py-1 rounded-full">
-              Everything Included · Turnkey
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
-              The Complete Robo Club Ecosystem
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-3 italic">
-              We provide the physical kits, digital LMS, certified curriculum, master trainers, and ongoing operational support.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {ECOSYSTEM_ITEMS.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-red-300 hover:bg-red-50/10 transition group"
-              >
-                <div className="w-11 h-11 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mb-4 group-hover:scale-110 transition">
-                  <item.icon className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 mb-1">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">{item.desc}</p>
+      {/* ── 4 STRATEGIC PILLARS STRIP ── */}
+      <section className="py-12 bg-white border-y border-slate-200 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            { Icon: DollarSign, title: 'Earn Beyond Bell Hours', desc: 'Monetize existing campus rooms evenings & Saturdays with zero capex waste.', color: '#059669', bg: '#DCFCE7' },
+            { Icon: Users, title: 'Neighborhood Funnel', desc: 'Outside learners experience your campus first-hand, lifting new admissions.', color: '#2563EB', bg: '#DBEAFE' },
+            { Icon: Cpu, title: '14-Bay Industrial Lab', desc: '3D printers, 0.1 mm laser cutter, Raspberry Pi AI & arena mats installed.', color: '#DC2626', bg: '#FEE2E2' },
+            { Icon: Trophy, title: 'Techfest IIT Bombay', desc: 'Direct Olympiad & Zonal competition prep ending on national stages.', color: '#D97706', bg: '#FEF3C7' },
+          ].map((p) => (
+            <div key={p.title} className="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: p.bg, color: p.color }}>
+                <p.Icon className="w-5 h-5" />
               </div>
-            ))}
-          </div>
-
-          <div
-            onClick={() => setPreviewImage({
-              src: '/school/afterschool/asc_page_4.webp',
-              title: 'Complete Robo Club Turnkey Ecosystem',
-              caption: 'Hardware kits, advanced learning stations, structured curriculum books, teacher certification, digital LMS, and operational support.'
-            })}
-            className="mt-10 rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-white p-3 sm:p-5 cursor-pointer group relative"
-            title="Click to zoom full ecosystem"
-          >
-            <div className="relative overflow-hidden rounded-2xl">
-              <img
-                src="/school/afterschool/asc_page_4.webp"
-                alt="Complete Robo Club Ecosystem Slide"
-                className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                  <Maximize2 size={14} className="text-[#DC2626]" /> Click to Zoom Full Ecosystem
-                </span>
+              <div>
+                <h3 className="font-bold text-[#0A1F44] text-sm">{p.title}</h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{p.desc}</p>
               </div>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Section 3: Grade-wise Progressive Learning Pathways */}
-      <section className="py-16 sm:py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="icse-script text-[#059669] text-3xl mb-1">ages 3 to 16 progression</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">
-              Ages 3 to 16
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
-              One Program That Grows With the Child
+      {/* ── 3-STAGE AGE PROGRESSION (3–6, 7–11, 12–16) ── */}
+      <section id="age-tracks" className="py-16 sm:py-20 px-4 sm:px-6" style={{ background: '#FAFBFD' }}>
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mx-auto text-center mb-10">
+            <div className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#DC2626]">Complete K–10 Retention Path</div>
+            <h2 className="rb-h2 text-3xl sm:text-5xl text-[#0A1F44] mt-2">
+              Structured mastery across <span className="icse-script text-[#DC2626] text-4xl sm:text-5xl">Ages 3 to 16</span>
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-3 italic">
-              Progressive learning pathway from early curiosity to real-world innovation and competitive robotics.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {AGE_PATHWAYS.map((path, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
+          <div className="grid md:grid-cols-3 gap-6">
+            {AGE_BANDS.map((band, idx) => {
+              const selected = idx === activeAgeIdx;
+              return (
+                <div
+                  key={band.age}
+                  onClick={() => setActiveAgeIdx(idx)}
+                  className={`rounded-3xl p-6 sm:p-7 border transition-all cursor-pointer ${
+                    selected ? 'bg-white border-[#0A1F44] shadow-xl -translate-y-1' : 'bg-white border-slate-200 shadow-sm hover:shadow-md'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-3">
                     <span
-                      className="text-xs font-black px-3 py-1 rounded-full text-white"
-                      style={{ backgroundColor: path.color }}
+                      className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full"
+                      style={{ background: band.tint, color: band.color }}
                     >
-                      {path.age}
+                      {band.age}
                     </span>
-                    <span className="text-xs font-bold text-slate-400">Phase 0{idx + 1}</span>
+                    <span className="text-[11px] font-bold text-slate-400">Stage 0{idx + 1}</span>
                   </div>
-                  <h3 className="text-xl font-extrabold text-slate-900 mb-1">{path.band}</h3>
-                  <p className="text-xs font-medium text-slate-500 mb-6 italic">{path.sub}</p>
-
-                  <ul className="space-y-3">
-                    {path.points.map((pt, pidx) => (
-                      <li key={pidx} className="flex items-start text-xs sm:text-sm text-slate-700">
-                        <Check className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0 mt-0.5" />
+                  <h3 className="text-xl font-black text-[#0A1F44]">{band.band}</h3>
+                  <div className="text-xs font-bold text-slate-500 mt-0.5 mb-5">{band.sub}</div>
+                  <ul className="space-y-2.5">
+                    {band.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2.5 text-sm text-slate-700 leading-snug">
+                        <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: band.color }} />
                         <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-
-                <div className="mt-8 pt-6 border-t border-slate-100 text-center">
-                  <a
-                    href="#inquiry"
-                    className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center justify-center gap-1"
-                  >
-                    Explore Age {path.age} Syllabus <ChevronRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div
-            onClick={() => setPreviewImage({
-              src: '/school/afterschool/asc_page_5.webp',
-              title: 'One Program That Grows With the Child (Ages 3 to 16)',
-              caption: 'Phase 1: Explore & Discover (3-6) · Phase 2: Build & Create (7-11) · Phase 3: Innovate & Apply (12-16).'
+              );
             })}
-            className="mt-12 rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-white p-3 sm:p-5 cursor-pointer group relative"
-            title="Click to zoom learning pathways"
-          >
-            <div className="relative overflow-hidden rounded-2xl">
-              <img
-                src="/school/afterschool/asc_page_5.webp"
-                alt="Learning Pathways Slide"
-                className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                  <Maximize2 size={14} className="text-[#DC2626]" /> Click to Zoom Age Pathways
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Section 4: Complete RoboLab Equipment & Station Showcase */}
-      <section className="py-16 sm:py-20 bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="icse-script text-[#F59E0B] text-3xl mb-1">pro hardware stack</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
-              State-of-the-Art Hardware
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3 tracking-tight">
-              A Complete RoboLab Setup Inside Your School
-            </h2>
-            <p className="text-slate-400 text-sm sm:text-base mt-3 italic">
-              A curated set of industrial-grade tools, prototyping machines, electronics, and kits for hands-on learning.
-            </p>
-          </div>
-
-          {/* Slide 6 Showcase Image */}
-          <div
-            onClick={() => setPreviewImage({
-              src: '/school/afterschool/asc_page_6.webp',
-              title: 'Complete RoboLab Physical Layout Inside School',
-              caption: '3D printing stations, electronics soldering bays, Raspberry Pi AI stations, and competition arena.'
-            })}
-            className="rounded-3xl overflow-hidden border border-slate-800 shadow-2xl mb-12 bg-slate-950 p-3 sm:p-5 cursor-pointer group relative"
-            title="Click to zoom lab layout"
-          >
-            <div className="relative overflow-hidden rounded-2xl">
-              <img
-                src="/school/afterschool/asc_page_6.webp"
-                alt="Complete RoboLab Physical Layout"
-                className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 transition-all flex items-center justify-center">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                  <Maximize2 size={14} className="text-[#DC2626]" /> Click to Zoom Lab Layout &amp; Arena
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Lab Equipment Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {LAB_EQUIPMENT.map((eq, idx) => (
-              <div
-                key={idx}
-                className="bg-slate-800/80 rounded-2xl p-5 border border-slate-700 hover:border-red-500/50 transition flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Cog className="w-4 h-4 text-red-400 flex-shrink-0" />
-                    <h3 className="font-bold text-white text-sm">{eq.name}</h3>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed italic">{eq.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Slide 7 Showcase Image */}
-          <div
-            onClick={() => setPreviewImage({
-              src: '/school/afterschool/asc_page_7.webp',
-              title: 'RoboLab Equipment & Consumables Turnkey Inventory',
-              caption: 'Comprehensive breakdown of 3D printers, laser cutting, hand tools, electronics stations, and security infrastructure.'
-            })}
-            className="mt-12 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950 p-3 sm:p-5 cursor-pointer group relative"
-            title="Click to zoom equipment inventory"
-          >
-            <div className="relative overflow-hidden rounded-2xl">
-              <img
-                src="/school/afterschool/asc_page_7.webp"
-                alt="Lab Equipment and Tools Inventory"
-                className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-              <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 transition-all flex items-center justify-center">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                  <Maximize2 size={14} className="text-[#DC2626]" /> Click to Zoom Equipment Inventory
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 5: Competitions & Grand Finale at IIT Bombay */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="icse-script text-[#DC2626] text-3xl mb-1">national prestige</div>
-              <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-100 px-3 py-1 rounded-full">
-                National Prestige
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                Compete on National Stages · Grand Finale at IIT Bombay
+      {/* ── INTERACTIVE ROBOLAB EQUIPMENT & INVENTOR KITS ── */}
+      <section id="robolab-equipment" className="py-16 sm:py-20 bg-white border-t border-slate-200 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#DC2626]">Industrial-Grade Makerspace</div>
+              <h2 className="rb-h2 text-3xl sm:text-5xl text-[#0A1F44] mt-1">
+                Inside the <span className="icse-script text-[#DC2626] text-4xl sm:text-5xl">OLL RoboLab</span>
               </h2>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed italic">
-                Our After-School Robo Club is not just about classroom learning; it’s a competitive platform. Students design autonomous rovers, battle bots, and AI solutions to qualify for national and international championships.
-              </p>
-
-              <div className="space-y-3">
-                {[
-                  { title: 'Inter-School Robotics League', desc: 'Quarterly challenges where your students compete against top peer schools.' },
-                  { title: 'Flagship OLL Championship', desc: 'Annual mega tournament with grand finale hosted at IIT Bombay campus.' },
-                  { title: 'STEM.org Recognized Accreditations', desc: 'Every participant receives globally verifiable credentials.' }
-                ].map((item, i) => (
-                  <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <Trophy className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900">{item.title}</h4>
-                      <p className="text-xs text-slate-600 italic">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
-
-            <div className="lg:col-span-6">
-              <div
-                onClick={() => setPreviewImage({
-                  src: '/school/afterschool/asc_page_9.webp',
-                  title: 'National Robotics Championship & Grand Finale at IIT Bombay',
-                  caption: 'Inter-school leagues, STEM credentials, and high-stakes arena competitions on premier campus stages.'
-                })}
-                className="rounded-3xl overflow-hidden border border-slate-200 shadow-xl bg-white p-3 sm:p-4 cursor-pointer group relative"
-                title="Click to zoom competition showcase"
-              >
-                <div className="relative overflow-hidden rounded-2xl">
-                  <img
-                    src="/school/afterschool/asc_page_9.webp"
-                    alt="Competitions and IIT Bombay Grand Finale"
-                    className="w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                  <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center">
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                      <Maximize2 size={14} className="text-[#DC2626]" /> Click to Zoom Competition Showcase
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 6: Flexible Course Offerings & Pricing Sheet */}
-      <section className="py-16 sm:py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="icse-script text-[#DC2626] text-3xl mb-1">tailored formats</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-100 px-3 py-1 rounded-full">
-              Curriculum & Fee Formats
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
-              Flexible Club Course Offerings
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-3 italic">
-              Multiple formats tailored to school schedules: Annual memberships, short-term bootcamps, holiday camps, and weekend workshops.
-            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewImage({
+                  src: '/school/afterschool/asc_page_6.webp',
+                  title: 'RoboLab Zone Architecture & Equipment Layout',
+                  caption: 'Complete 40-seat RoboLab equipment placement and competition mats.',
+                })
+              }
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#0A1F44] text-xs font-extrabold uppercase tracking-wider border-none cursor-pointer self-start"
+            >
+              <Maximize2 className="w-3.5 h-3.5" /> View Full Lab Layout Sheet
+            </button>
           </div>
 
-          {/* Memberships Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-red-200 shadow-md relative overflow-hidden">
-              <span className="absolute top-4 right-4 bg-red-100 text-red-700 text-xs font-extrabold px-3 py-1 rounded-full">
-                Most Popular
-              </span>
-              <p className="text-xs font-bold uppercase tracking-wider text-red-600">Foundations (6–16 Years)</p>
-              <h3 className="text-2xl font-black text-slate-900 mt-1">All-in-One Future Skills</h3>
-              <p className="text-xs text-slate-500 mt-1">Robotics, AI, Coding, 3D Designing & Electronics</p>
-
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-3xl font-black text-slate-900">₹2,000</span>
-                <span className="text-xs text-slate-500 font-semibold">/ month (Annual Plan) · ₹2,500/mo regular</span>
-              </div>
-
-              <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-slate-700">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> 2 classes per week (60 mins each)</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> All age groups (Ages 6–16)</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Hands-on kit projects every week</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Real-world portfolio creation</li>
-              </ul>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-600">Advanced (8–16 Years)</p>
-              <h3 className="text-2xl font-black text-slate-900 mt-1">AI Mastery Program</h3>
-              <p className="text-xs text-slate-500 mt-1">Generative AI, AI Vision, Smart App Dev & Applied AI</p>
-
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-3xl font-black text-slate-900">₹1,000</span>
-                <span className="text-xs text-slate-500 font-semibold">/ month (Annual Plan) · ₹1,500/mo regular</span>
-              </div>
-
-              <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-slate-700">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> 1 class per week</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Latest GenAI tools, prompt engineering & APIs</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Practical computer vision & automation projects</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Real industry-aligned mentoring</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Short Term Courses Grid */}
-          <div className="mb-10">
-            <h3 className="text-xl font-bold text-slate-900 mb-4">Short-Term Specialised Courses (4–8 Weeks · ₹4,999)</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {SPECIALISED_COURSES.map((crs, i) => (
-                <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                  <span className="text-[10px] font-bold text-red-600 uppercase tracking-wide bg-red-50 px-2 py-0.5 rounded">
-                    {crs.tag}
-                  </span>
-                  <h4 className="text-sm font-bold text-slate-900 mt-2">{crs.name}</h4>
-                  <div className="mt-2 flex items-center justify-between text-xs text-slate-500 font-semibold">
-                    <span>{crs.duration}</span>
-                    <span className="text-slate-900 font-bold">{crs.fee}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Seasonal Camps, Workshops & Birthday Party + Inventor Kits (Canva Slides 7 & 10) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
-                5 Days · ₹1,999 per Camp
-              </span>
-              <h3 className="text-lg font-black text-slate-900 mt-3">Seasonal Innovation Camps</h3>
-              <p className="text-xs text-slate-500 mt-1">All age groups · School holiday revenue driver</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {['Summer Robotics Camp', 'GenAI & AI Tools Camp', 'Winter Coding Camp'].map((c) => (
-                  <span key={c} className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
-                    ✓ {c}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-full">
-                Workshops ₹999 · Birthday Party ₹8,000 (3 Hrs)
-              </span>
-              <h3 className="text-lg font-black text-slate-900 mt-3">Weekend Workshops &amp; Events</h3>
-              <p className="text-xs text-slate-500 mt-1">Single Project, AI Tools, Drone Flying, 3D Printing &amp; Build-Your-Own Robot</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {INVENTOR_KITS.map((k) => (
-                  <span key={k} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-50 text-[#DC2626] border border-red-200">
-                    {k}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Full slide visual card */}
-          <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-white p-4 sm:p-6">
-            <img
-              src="/school/afterschool/asc_page_10.webp"
-              alt="Course Curriculum and Pricing Sheet"
-              className="w-full rounded-2xl object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Section 7: Partnership Models (Slide 11) */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="icse-script text-[#7C3AED] text-3xl mb-1">flexible school partnership</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-100 px-3 py-1 rounded-full">
-              Flexible School Models
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
-              Choose Your Robo Club Model
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-3 italic">
-              Two transparent ways to launch in your school — retain total control or let OLL handle full program delivery.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            
-            {/* Option 1: School Managed */}
-            <div className="bg-slate-50 rounded-3xl p-6 sm:p-8 border-2 border-slate-200 hover:border-slate-400 transition flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-extrabold px-3 py-1 bg-slate-200 text-slate-800 rounded-full">OPTION 01</span>
-                <h3 className="text-2xl font-black text-slate-900 mt-3">School-Managed Model</h3>
-                <p className="text-xs text-slate-500 mt-1">School retains maximum revenues with internal faculty</p>
-
-                <ul className="mt-6 space-y-3 text-xs sm:text-sm text-slate-700">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Complete turnkey RoboLab hardware & station setup</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> Structured OLL curriculum, books & lesson plans</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> OLL supports teacher recruitment & continuous training</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /> School hires and pays the teacher</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600 font-bold" /> No royalty or revenue sharing to OLL</li>
-                </ul>
-              </div>
-
-              <div className="mt-8 pt-4 border-t border-slate-200 text-center">
-                <a href="#inquiry" className="text-xs font-bold text-slate-800 hover:text-red-600">Select School-Managed →</a>
-              </div>
-            </div>
-
-            {/* Option 2: OLL Managed */}
-            <div className="bg-gradient-to-b from-red-50 to-white rounded-3xl p-6 sm:p-8 border-2 border-red-500 shadow-lg flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-extrabold px-3 py-1 bg-red-600 text-white rounded-full">OPTION 02</span>
-                <h3 className="text-2xl font-black text-slate-900 mt-3">OLL-Managed Model</h3>
-                <p className="text-xs text-red-600 font-bold mt-1">Zero operational hassle for school management</p>
-
-                <ul className="mt-6 space-y-3 text-xs sm:text-sm text-slate-700">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-red-600" /> Complete turnkey RoboLab hardware & station setup</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-red-600" /> Structured OLL curriculum, kits & student books</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-red-600 font-bold" /> Certified Robotics Teacher provided by OLL</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-red-600" /> OLL handles admissions marketing & delivery</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-red-600 font-bold" /> Transparent share-based revenue model for school</li>
-                </ul>
-              </div>
-
-              <div className="mt-8 pt-4 border-t border-red-100 text-center">
-                <a href="#inquiry" className="text-xs font-bold text-red-600 hover:text-red-700">Select OLL-Managed →</a>
-              </div>
-            </div>
-
-          </div>
-
-          <div className="mt-12 rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-white p-4 sm:p-6">
-            <img
-              src="/school/afterschool/asc_page_11.webp"
-              alt="Choose Your Robo Club Model"
-              className="w-full rounded-2xl object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Slide Deck Interactive Viewer */}
-      <section className="py-16 sm:py-20 bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <div className="icse-script text-[#F59E0B] text-3xl mb-1">flip through the slides</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
-              Visual Presentation
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3 tracking-tight">
-              Explore the Complete Club Presentation
-            </h2>
-            <p className="text-slate-400 text-xs sm:text-sm mt-2 italic">
-              Browse through all 12 slides of the official After-School Robo Club prospectus.
-            </p>
-          </div>
-
-          <div className="max-w-4xl mx-auto bg-slate-950 rounded-3xl p-4 sm:p-6 border border-slate-800 shadow-2xl">
-            <div className="relative rounded-2xl overflow-hidden border border-slate-800 aspect-[16/10] sm:aspect-[16/9] bg-black">
-              <img
-                src={`/school/afterschool/asc_page_${activeSlide}.webp`}
-                alt={`Robo Club Slide ${activeSlide}`}
-                className="w-full h-full object-contain"
-              />
-            </div>
-
-            {/* Thumbnail bar */}
-            <div className="mt-4 flex items-center justify-between gap-2 overflow-x-auto pb-2">
-              {Array.from({ length: 12 }, (_, i) => i + 1).map(num => (
-                <button
-                  key={num}
-                  onClick={() => setActiveSlide(num)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                    activeSlide === num
-                      ? 'bg-red-600 text-white'
-                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                  }`}
-                >
-                  Slide {num}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-4 flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
-              <span>Showing Slide {activeSlide} of 12</span>
+          <div className="flex flex-wrap gap-2 mb-7">
+            {EQUIPMENT_TABS.map((tab) => (
               <button
-                onClick={() => setGateOpen(true)}
-                className="text-red-400 hover:text-red-300 font-bold flex items-center gap-1"
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveEquipTab(tab.id)}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer border ${
+                  activeEquipTab === tab.id
+                    ? 'bg-[#0A1F44] text-white border-[#0A1F44]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
               >
-                <Download className="w-3.5 h-3.5" /> Download Full Presentation PDF
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredEquipment.map((eq) => (
+              <div key={eq.name} className="rounded-2xl bg-slate-50 border border-slate-200 p-5 hover:border-[#0A1F44]/40 transition">
+                <div className="font-bold text-[#0A1F44] text-base">{eq.name}</div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{eq.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 6 Flagship Inventor Kits Strip */}
+          <div className="mt-10 rounded-3xl bg-[#0A1F44] text-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-300">Hands-On Student Builds</div>
+                <h3 className="text-xl sm:text-2xl font-black mt-1">6 Flagship Inventor Kits Included</h3>
+              </div>
+              <button type="button" onClick={() => setGateOpen(true)} className="icse-btn primary" style={{ padding: '10px 20px', fontSize: '0.72rem' }}>
+                <Download className="w-3.5 h-3.5" /> Full BOM &amp; Syllabus
               </button>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Leadership & Credibility Section */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="icse-script text-[#DC2626] text-3xl mb-1">national acclaim</div>
-            <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-100 px-3 py-1 rounded-full">
-              Nationally Recognized
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-3 tracking-tight">
-              Featured on Shark Tank India & KBC Hot Seat
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-2">
-              OLL is recognized across India for pioneering STEM, Robotics, and practical Future Skills education.
-            </p>
-            <blockquote className="border-l-4 border-red-500 pl-4 my-4 max-w-xl mx-auto italic text-slate-600 text-sm text-left leading-relaxed">
-              "OLL empowers school campuses to become local innovation engines without imposing capital risks on school trustees." — <span className="font-bold text-slate-900 not-italic">Shreyaan Daga</span>
-            </blockquote>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200">
-              <div className="rounded-2xl overflow-hidden mb-4 relative group">
-                <img src={SHARK_TANK_IMG} alt="Shark Tank India" className="w-full h-48 object-cover" />
-                <a
-                  href={SHARK_TANK_YT}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/60 transition"
-                >
-                  <div className="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg">
-                    <Play className="w-5 h-5 ml-0.5 fill-current" />
-                  </div>
-                </a>
-              </div>
-              <h4 className="font-bold text-slate-900 text-base">Shark Tank India Season 2</h4>
-              <p className="text-xs text-slate-600 mt-1 italic">
-                Founder Shreyaan Daga became the youngest founder to secure institutional funding on Shark Tank India.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200">
-              <div className="rounded-2xl overflow-hidden mb-4 relative group">
-                <img src="/school/afterschool/asc_page_2.webp" alt="KBC Hot Seat" className="w-full h-48 object-cover" />
-                <a
-                  href={KBC_YT}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/60 transition"
-                >
-                  <div className="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg">
-                    <Play className="w-5 h-5 ml-0.5 fill-current" />
-                  </div>
-                </a>
-              </div>
-              <h4 className="font-bold text-slate-900 text-base">Kaun Banega Crorepati Season 16</h4>
-              <p className="text-xs text-slate-600 mt-1 italic">
-                Featured on the hot seat with Mr. Amitabh Bachchan, spotlighting practical skills for young Indians.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Inquiry Lead Form */}
-      <section id="inquiry" className="py-16 sm:py-20 bg-gradient-to-b from-slate-50 to-red-50/30">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-200 p-8 sm:p-12">
-            <div className="text-center max-w-xl mx-auto mb-8">
-              <div className="icse-script text-[#DC2626] text-3xl mb-1">launch your club</div>
-              <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-100 px-3 py-1 rounded-full">
-                Get in Touch
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3">
-                Launch After-School Robo Club at Your School
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-2 italic">
-                Our Club Director will walk you through room requirements, equipment delivery, faculty training, and revenue estimates.
-              </p>
-            </div>
-
-            {submitted ? (
-              <div className="text-center py-10 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {INVENTOR_KITS.map((kit) => (
+                <div key={kit.name} className="rounded-2xl bg-white/10 border border-white/15 p-3.5 text-center">
+                  <div className="font-bold text-sm text-white">{kit.name}</div>
+                  <div className="text-[11px] text-slate-300 mt-1">{kit.tag}</div>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900">Thank You for Your Interest!</h3>
-                <p className="text-sm text-slate-600 max-w-md mx-auto">
-                  We have received your details. An OLL Academic Advisor will call you within 24 hours to schedule an in-person or virtual consultation.
-                </p>
-                <button
-                  onClick={() => setSubmitted(false)}
-                  className="mt-4 text-xs font-bold text-red-600 underline"
-                >
-                  Submit another request
-                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── TRANSPARENT PRICING & 2 PARTNERSHIP MODELS ── */}
+      <section id="models-pricing" className="py-16 sm:py-20 px-4 sm:px-6" style={{ background: '#FAFBFD' }}>
+        <div className="max-w-7xl mx-auto space-y-14">
+          {/* 2 School Models */}
+          <div>
+            <div className="max-w-3xl mx-auto text-center mb-10">
+              <div className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#DC2626]">2 Flexible Campus Models</div>
+              <h2 className="rb-h2 text-3xl sm:text-5xl text-[#0A1F44] mt-2">
+                Choose how your school <span className="icse-script text-[#DC2626] text-4xl sm:text-5xl">runs &amp; earns</span>
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="rounded-3xl bg-white border-2 border-[#0A1F44] p-7 shadow-lg flex flex-col justify-between">
+                <div>
+                  <span className="inline-block bg-slate-100 text-[#0A1F44] text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
+                    Option 01 · Zero Royalty
+                  </span>
+                  <h3 className="text-2xl font-black text-[#0A1F44] mt-3">School-Managed Robo Club</h3>
+                  <p className="text-sm text-slate-600 mt-2">
+                    Your school retains full student enrollment fees with zero revenue sharing.
+                  </p>
+                  <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
+                    <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-[#0A1F44] mt-0.5 flex-shrink-0" /> Complete RoboLab hardware setup, furniture branding &amp; curriculum</li>
+                    <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-[#0A1F44] mt-0.5 flex-shrink-0" /> OLL sources, screens &amp; trains your in-house club facilitator</li>
+                    <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-[#0A1F44] mt-0.5 flex-shrink-0" /> Parent marketing toolkit, LMS access &amp; competition calendar included</li>
+                  </ul>
+                </div>
+                <a href="#inquiry" className="icse-btn outline mt-6 justify-center">Request School-Managed Quote</a>
+              </div>
+
+              <div className="rounded-3xl bg-[#0A1F44] text-white p-7 shadow-xl flex flex-col justify-between">
+                <div>
+                  <span className="inline-block bg-[#DC2626] text-white text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
+                    Option 02 · Turnkey Operations
+                  </span>
+                  <h3 className="text-2xl font-black mt-3">OLL-Managed Revenue Share</h3>
+                  <p className="text-sm text-slate-300 mt-2">
+                    You provide the room after school hours; OLL handles staffing, marketing &amp; teaching end-to-end.
+                  </p>
+                  <ul className="mt-5 space-y-2.5 text-sm text-slate-100">
+                    <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" /> Certified OLL Robotics &amp; AI educator deployed on campus</li>
+                    <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" /> Automated admissions marketing for internal &amp; neighborhood kids</li>
+                    <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" /> Transparent per-student revenue share credited monthly to school</li>
+                  </ul>
+                </div>
+                <a href="#inquiry" className="icse-btn primary mt-6 justify-center">Request OLL-Managed Proposal</a>
+              </div>
+            </div>
+          </div>
+
+          {/* 4 Fee Formats + 8 Specialised Courses */}
+          <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-9 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <h3 className="text-2xl font-black text-[#0A1F44]">Parent Enrollment Formats &amp; Specialised Tracks</h3>
+                <p className="text-sm text-slate-600 mt-1">Year-round revenue streams running across weekly batches, summer camps, workshops &amp; birthdays.</p>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              {[
+                { name: 'All-in-One Future Skills', price: '₹2,000/mo', sub: 'Annual club membership · All bays' },
+                { name: 'AI Mastery Track', price: '₹1,000/mo', sub: 'Focused AI & coding cohort' },
+                { name: '5-Day Seasonal Camps', price: '₹1,999', sub: 'Summer, Diwali & Winter intensives' },
+                { name: 'Robotics Birthday Party', price: '₹8,000', sub: 'Weekend themed build & showcase' },
+              ].map((f) => (
+                <div key={f.name} className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                  <div className="text-xs font-bold text-slate-500">{f.name}</div>
+                  <div className="text-2xl font-black text-[#DC2626] mt-1">{f.price}</div>
+                  <div className="text-xs text-slate-600 mt-1">{f.sub}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {SPECIALISED_COURSES.map((c) => (
+                <div key={c.name} className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0A1F44]">{c.tag}</span>
+                    <div className="font-bold text-xs sm:text-sm text-[#0A1F44] mt-0.5">{c.name}</div>
+                  </div>
+                  <div className="text-[11px] font-bold text-slate-500 mt-2 flex justify-between">
+                    <span>{c.duration}</span>
+                    <span className="text-[#DC2626]">{c.fee}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CAMPUS INQUIRY FORM ── */}
+      <section id="inquiry" className="py-16 sm:py-20 bg-[#0A1F44] px-4 sm:px-6 text-white">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-8">
+            <span className="inline-flex items-center gap-1.5 bg-red-500/20 text-rose-200 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+              <Sparkles className="w-3.5 h-3.5" /> Start Your Campus Center
+            </span>
+            <h2 className="rb-h2 text-3xl sm:text-5xl text-white">
+              Launch an <span className="icse-script text-amber-300 text-4xl sm:text-5xl">After-School Robo Club</span>
+            </h2>
+            <p className="text-slate-300 mt-2 text-sm sm:text-base">
+              Receive the RoboLab architectural layout, equipment quote, and revenue-share term sheet within 24 hours.
+            </p>
+          </div>
+
+          <div className="bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            {submitted ? (
+              <div className="text-center py-8 space-y-3">
+                <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+                <h3 className="text-xl font-black text-[#0A1F44]">Inquiry Received!</h3>
+                <p className="text-sm text-slate-600">Our After-School Club Director will connect with you shortly.</p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="space-y-4" data-testid="afterschool-inquiry-form">
+                <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">School Name *</label>
-                    <input
-                      type="text"
-                      name="school_name"
-                      required
-                      value={form.school_name}
-                      onChange={handleChange}
-                      placeholder="e.g. St. Xavier's High School"
-                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                    />
+                    <input type="text" name="school_name" required value={form.school_name} onChange={handleChange} placeholder="e.g. Ryan International School"
+                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Contact Person Name</label>
-                    <input
-                      type="text"
-                      name="contact_name"
-                      value={form.contact_name}
-                      onChange={handleChange}
-                      placeholder="e.g. Principal / Coordinator"
-                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                    />
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Principal / Coordinator Name</label>
+                    <input type="text" name="contact_name" value={form.contact_name} onChange={handleChange} placeholder="Full Name"
+                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      required
-                      value={form.phone}
-                      onChange={handleChange}
-                      placeholder="10-digit mobile number"
-                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                    />
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
+                    <input type="tel" name="phone" required value={form.phone} onChange={handleChange} placeholder="10-digit number"
+                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Email ID</label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="principal@school.edu.in"
-                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                    />
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Official Email</label>
+                    <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="info@school.edu"
+                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">City / State</label>
-                    <input
-                      type="text"
-                      name="city"
-                      value={form.city}
-                      onChange={handleChange}
-                      placeholder="e.g. Mumbai, Maharashtra"
-                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                    />
+                    <label className="block text-xs font-bold text-slate-700 mb-1">City</label>
+                    <input type="text" name="city" value={form.city} onChange={handleChange} placeholder="e.g. Mumbai"
+                      className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Preferred Model</label>
-                  <select
-                    name="model"
-                    value={form.model}
-                    onChange={handleChange}
-                    className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
-                  >
-                    <option value="School-Managed Model">Option 1: School-Managed Model (School retains revenue, no royalty)</option>
-                    <option value="OLL-Managed Model">Option 2: OLL-Managed Model (OLL provides teacher, revenue-share)</option>
-                    <option value="Unsure / Need Guidance">Unsure / Need Guidance</option>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Preferred Operating Model</label>
+                  <select name="model" value={form.model} onChange={handleChange}
+                    className="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <option value="School-Managed Model">Option 01: School-Managed (Zero Royalty)</option>
+                    <option value="OLL-Managed Model">Option 02: OLL-Managed (Turnkey Revenue Share)</option>
+                    <option value="Both Models Evaluation">Evaluate Both Models</option>
                   </select>
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Any Specific Requirements</label>
-                  <textarea
-                    name="message"
-                    rows={2}
-                    value={form.message}
-                    onChange={handleChange}
-                    placeholder="e.g. Expected batch size, room dimensions, summer camp dates..."
-                    className="w-full text-sm px-4 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                  />
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Notes / Room Details</label>
+                  <textarea name="message" rows={2} value={form.message} onChange={handleChange} placeholder="Expected batch size, room dimensions, launch timeline..."
+                    className="w-full text-sm px-4 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500" />
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-red-500/25 transition disabled:opacity-50"
-                >
+                <button type="submit" disabled={submitting}
+                  className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-red-500/25 transition disabled:opacity-50 cursor-pointer border-none">
                   {submitting ? 'Submitting Inquiry...' : 'Submit Club Setup Request →'}
                 </button>
               </form>
@@ -1420,12 +787,9 @@ export default function AfterSchoolClubLanding() {
         </div>
       </section>
 
-      {/* LMS & Operational Backbone */}
       <LMSSection scriptClass="icse-script" />
-
       <SchoolTeacherEmpowerment />
       <SchoolProofSections />
-
       <SchoolGrowthPath />
       <SchoolDemoCta />
 
@@ -1435,13 +799,9 @@ export default function AfterSchoolClubLanding() {
         subtitle="Answers about revenue models, RoboLab equipment, outside-student enrollment, and trainer support."
         testid="afterschool-faq"
       />
-
       <SchoolRelatedPrograms current="after-school-club" theme="light" testid="afterschool-related-programs" />
-
-      {/* Footer */}
       <Footer />
 
-      {/* ── High-Resolution Zoom Lightbox Modal ─────────── */}
       {previewImage && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6"
@@ -1454,14 +814,8 @@ export default function AfterSchoolClubLanding() {
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
               <div className="pr-4">
-                <h3 className="text-[#0A1F44] font-black text-base sm:text-lg leading-tight">
-                  {previewImage.title}
-                </h3>
-                {previewImage.caption && (
-                  <p className="text-xs text-slate-500 font-medium mt-0.5 line-clamp-1">
-                    {previewImage.caption}
-                  </p>
-                )}
+                <h3 className="text-[#0A1F44] font-black text-base sm:text-lg leading-tight">{previewImage.title}</h3>
+                {previewImage.caption && <p className="text-xs text-slate-500 font-medium mt-0.5 line-clamp-1">{previewImage.caption}</p>}
               </div>
               <button
                 type="button"
@@ -1473,16 +827,10 @@ export default function AfterSchoolClubLanding() {
               </button>
             </div>
             <div className="flex-1 overflow-auto p-4 sm:p-6 bg-slate-900/5 flex items-center justify-center">
-              <img
-                src={previewImage.src}
-                alt={previewImage.title}
-                className="max-w-full max-h-[70vh] object-contain rounded-xl shadow-lg bg-white"
-              />
+              <img src={previewImage.src} alt={previewImage.title} className="max-w-full max-h-[70vh] object-contain rounded-xl shadow-lg bg-white" />
             </div>
             <div className="px-5 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-slate-500 font-semibold">
-                Official OLL After-School Robo Club Specifications &amp; Layout Blueprint
-              </span>
+              <span className="text-xs text-slate-500 font-semibold">Official OLL After-School Robo Club Specifications &amp; Layout Blueprint</span>
               <button
                 type="button"
                 onClick={() => { setPreviewImage(null); setGateOpen(true); }}
@@ -1495,7 +843,6 @@ export default function AfterSchoolClubLanding() {
         </div>
       )}
 
-      {/* Download Curriculum Gate Modal */}
       <CurriculumGateModal
         open={gateOpen}
         onClose={() => setGateOpen(false)}
@@ -1508,7 +855,6 @@ export default function AfterSchoolClubLanding() {
         testid="afterschool-curriculum-gate"
       />
 
-      {/* ── Mobile-only sticky bottom CTA (thumb-reachable) ─────────── */}
       <div className="icse-mobile-cta" data-testid="afterschool-mobile-cta">
         <button type="button" onClick={() => setGateOpen(true)} className="icse-btn outline" data-testid="afterschool-mobile-cta-brochure">
           <Download className="w-3.5 h-3.5" /> Brochure
