@@ -26,6 +26,13 @@ import { generateParentCircularDocument } from '../../utils/parentCircularGenera
 import { SchoolMapPicker } from '../../components/SchoolMapPicker';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getCachedData, hasCachedData, invalidateCache } from '../../utils/apiCache';
+import {
+  SCHOOL_STAGE_META,
+  getSiblingGroups,
+  resolveOfferingTitle,
+  getCombinedInquiryOfferings,
+  inquiryMatchesOfferingFilter,
+} from '../../utils/schoolOfferingHelpers';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -1458,6 +1465,17 @@ const AdminSchoolCRM = () => {
   // Inquiry history modal — lists all upsell/repeat inquiries for a given school
   // (matched by phone + school_name) so admins can see the timeline in one place.
   const [historyModal, setHistoryModal] = useState(null);
+  const [showAddOfferingModal, setShowAddOfferingModal] = useState(null);
+  const [addOfferingState, setAddOfferingState] = useState({
+    selected_offerings: [],
+    custom_offering: '',
+    mode: 'same_stage',
+    notes: '',
+    quoted_price: '',
+    submitting: false,
+  });
+  const [mergingInquiryId, setMergingInquiryId] = useState(null);
+  const [expandedOfferingCards, setExpandedOfferingCards] = useState({});
   // LMS sync state — feeds the "Sync LMS" button + last-synced pill
   const [lmsSyncing, setLmsSyncing] = useState(false);
   const [lmsSyncStatus, setLmsSyncStatus] = useState(null); // { last_sync_at, last_created, last_linked, last_total }
@@ -2762,44 +2780,89 @@ ${FOOTER}</div></body></html>`
     toast.info(`Existing school — this will be tracked as an Upsell inquiry for ${suggestion.school_name}`);
   };
 
-  // Triggered from an already successful (converted/active/renewed) school card
-  // to add new offerings as a fresh Upsell lead in New Leads without disturbing the existing contract.
+  // Triggered from any school card (New Leads, Meeting Done, Converted, Active, Renewal)
+  // to add new offerings cleanly either to the same stage OR as a separate New Lead.
   const openAddNewOfferingModal = (inquiry) => {
-    const rawPhone = String(inquiry.phone || '');
-    const ccMatch = rawPhone.match(/^(\+\d{1,3})(.+)$/);
-    const countryCode = ccMatch ? ccMatch[1] : '+91';
-    const localPhone = ccMatch ? ccMatch[2].replace(/^\s+/, '') : rawPhone;
-    setNewLead({
-      school_name: inquiry.school_name || '',
-      contact_name: inquiry.contact_name || '',
-      contact_role: inquiry.contact_role || '',
-      phone: localPhone,
-      countryCode,
-      email: inquiry.email && !inquiry.email.endsWith('@school.oll') ? inquiry.email : '',
-      location: inquiry.location || '',
-      address: inquiry.address || '',
-      board: inquiry.board || '',
-      student_count: inquiry.student_count || inquiry.school_size || '',
-      student_count_tier: inquiry.student_count_tier || '',
-      meeting_type: inquiry.meeting_type || 'offline',
-      meeting_date: null,
-      meeting_time: '',
-      source: 'upsell',
-      referred_by: '',
+    const status = inquiry.status || 'new';
+    setAddOfferingState({
+      selected_offerings: [],
+      custom_offering: '',
+      mode: ['converted', 'active', 'renewed'].includes(status) ? 'new_lead' : 'same_stage',
       notes: '',
       quoted_price: '',
-      quoted_price_mode: 'fixed',
-      selected_offerings: [],
-      book_samples_given: '',
-      book_samples_qty: '',
-      assign_option: 'self',
-      assigned_gp_id: '',
-      is_upsell: true,
-      parent_inquiry_id: inquiry.id,
-      sendIntroEmail: false,
-      school_contacts: buildEditableContacts(inquiry, [inquiry.school_contacts, inquiry.onboarding_data?.school_contacts]),
+      submitting: false,
     });
-    setShowAddForm(true);
+    setShowAddOfferingModal(inquiry);
+  };
+
+  const handleAddOfferingSubmit = async (e) => {
+    e?.preventDefault?.();
+    if (!showAddOfferingModal) return;
+    const custom = (addOfferingState.custom_offering || '').trim();
+    const selList = Array.from(new Set([
+      ...(addOfferingState.selected_offerings || []),
+      ...(custom ? [custom] : []),
+    ])).filter(Boolean);
+    if (selList.length === 0) {
+      toast.error('Please select or enter at least one new offering.');
+      return;
+    }
+    setAddOfferingState((prev) => ({ ...prev, submitting: true }));
+    try {
+      const res = await fetchClient.post(
+        `${API}/schools/inquiry/${showAddOfferingModal.id}/add-offering`,
+        {
+          selected_offerings: selList,
+          mode: addOfferingState.mode,
+          notes: addOfferingState.notes || '',
+          quoted_price: addOfferingState.quoted_price || null,
+        },
+        { headers: getAuthHeaders() }
+      );
+      const resultMode = res?.data?.mode || addOfferingState.mode;
+      toast.success(
+        resultMode === 'new_lead'
+          ? 'New offering launched in New Leads & linked to this school!'
+          : 'New offering(s) added to this school!'
+      );
+      setShowAddOfferingModal(null);
+      await fetchInquiries({ background: true, force: true });
+      if (resultMode === 'new_lead') {
+        setActiveTab('leads');
+        setActiveSection('new');
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || 'Failed to add offering');
+      setAddOfferingState((prev) => ({ ...prev, submitting: false }));
+    }
+  };
+
+  const handleMergeDuplicateInquiries = async (targetInquiry, sourceInquiries) => {
+    const sources = (sourceInquiries || []).filter((s) => s && s.id && s.id !== targetInquiry.id);
+    if (sources.length === 0) return;
+    if (!window.confirm(
+      `Merge ${sources.length} duplicate record(s) for "${targetInquiry.school_name}" into this card? All offerings, contacts, comments & notes will be combined.`
+    )) return;
+    setMergingInquiryId(targetInquiry.id);
+    try {
+      let latest = targetInquiry;
+      for (const src of sources) {
+        const res = await fetchClient.post(
+          `${API}/schools/inquiry/${targetInquiry.id}/merge`,
+          { source_id: src.id },
+          { headers: getAuthHeaders() }
+        );
+        if (res?.data?.inquiry) latest = res.data.inquiry;
+      }
+      toast.success(`Merged ${sources.length} duplicate record(s) cleanly into "${latest.school_name}"`);
+      if (historyModal) setHistoryModal(latest);
+      if (viewInquiry?.id === targetInquiry.id) setViewInquiry(latest);
+      await fetchInquiries({ background: true, force: true });
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || 'Failed to merge school records');
+    } finally {
+      setMergingInquiryId(null);
+    }
   };
 
   // Deduplicate concurrent inquiry refetches — 39 call sites in this file
@@ -5807,15 +5870,9 @@ ${FOOTER}</div></body></html>`
       matchesCity = (inq.location || '').trim().toLowerCase() === cityFilter.toLowerCase();
     }
 
-    // Offering filter — inquiry.selected_offerings is stored as an array of
-    // offering IDs (strings). Match if the filter value appears in the array
-    // or is contained in the legacy `programs_interested` fallback.
-    let matchesOffering = true;
-    if (offeringFilter !== 'all') {
-      const offs = inq.selected_offerings || [];
-      const legacy = inq.programs_interested || [];
-      matchesOffering = offs.includes(offeringFilter) || legacy.includes(offeringFilter);
-    }
+    // Offering filter — checks selected_offerings, support_needed, programs_interested,
+    // and merged offering_requests (matching both raw IDs and resolved titles).
+    const matchesOffering = inquiryMatchesOfferingFilter(inq, offeringFilter, offerings);
 
     // Lead origin filter (Telecalling / Field Visit)
     let matchesSource = true;
@@ -6001,30 +6058,104 @@ ${FOOTER}</div></body></html>`
           </p>
         )}
         {inquiry.created_at && (
-          <p className="text-[10px] text-slate-400 flex items-center gap-2">
+          <p className="text-[10px] text-slate-400 flex items-center gap-2 flex-wrap">
             <span>Added {format(new Date(inquiry.created_at), 'dd MMM yyyy')}</span>
             {(() => {
-              // Count sibling inquiries — same phone or school_name — so admins
-              // know at a glance whether this school has repeat activity.
-              const siblings = inquiries.filter(x =>
-                x.id !== inquiry.id &&
-                ((x.phone && inquiry.phone && x.phone === inquiry.phone) ||
-                 (x.school_name && inquiry.school_name && x.school_name.trim().toLowerCase() === inquiry.school_name.trim().toLowerCase()))
-              );
-              if (siblings.length === 0) return null;
+              const { siblings, allRelated } = getSiblingGroups(inquiry, inquiries);
+              const reqCount = (inquiry.offering_requests || []).length;
+              if (siblings.length === 0 && reqCount <= 1) return null;
               return (
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setHistoryModal(inquiry); }}
-                  className="text-blue-600 hover:underline flex items-center gap-0.5"
+                  className="text-blue-600 hover:underline flex items-center gap-0.5 font-medium"
                   data-testid={`view-history-${inquiry.id}`}
                 >
-                  <History className="w-3 h-3" /> View history ({siblings.length + 1})
+                  <History className="w-3 h-3" />{' '}
+                  {siblings.length > 0
+                    ? `View all stages & offerings (${allRelated.length})`
+                    : `Offering updates (${reqCount})`}
                 </button>
               );
             })()}
           </p>
         )}
+        {(() => {
+          const { sameStageSiblings, otherStageSiblings } = getSiblingGroups(inquiry, inquiries);
+          if (sameStageSiblings.length === 0 && otherStageSiblings.length === 0 && (inquiry.offering_requests || []).length <= 1) {
+            return null;
+          }
+          return (
+            <div className="flex flex-col gap-1 mt-1" data-testid={`school-stage-links-${inquiry.id}`}>
+              {sameStageSiblings.length > 0 && (
+                <div className="flex items-center justify-between gap-1.5 bg-amber-50 border border-amber-300 rounded-md px-2 py-1 text-[10px] text-amber-900">
+                  <span className="font-medium truncate">
+                    Same school also in this stage ({sameStageSiblings.length + 1})
+                  </span>
+                  <button
+                    type="button"
+                    disabled={mergingInquiryId === inquiry.id}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleMergeDuplicateInquiries(inquiry, sameStageSiblings);
+                    }}
+                    className="px-1.5 py-0.5 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 disabled:opacity-50"
+                    data-testid={`merge-duplicates-${inquiry.id}`}
+                  >
+                    {mergingInquiryId === inquiry.id ? 'Merging...' : 'Merge'}
+                  </button>
+                </div>
+              )}
+              {otherStageSiblings.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {otherStageSiblings.slice(0, 3).map((sib) => {
+                    const meta = SCHOOL_STAGE_META[sib.status] || { label: sib.status, color: 'bg-slate-600', tab: sib.status };
+                    const sibOfferings = getCombinedInquiryOfferings(sib, offerings, SCHOOL_CRM_OFFERINGS).filter((x) => x.kind !== 'program');
+                    const previewLabel = sibOfferings.length > 0 ? ` · ${sibOfferings[0].label}${sibOfferings.length > 1 ? ` +${sibOfferings.length - 1}` : ''}` : '';
+                    return (
+                      <button
+                        key={sib.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveTab('leads');
+                          setActiveSection(meta.tab || sib.status);
+                          setSearchQuery(sib.school_name || inquiry.school_name || '');
+                        }}
+                        title={`Jump to ${meta.label}${previewLabel}`}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[10px] text-indigo-800 font-medium max-w-full"
+                        data-testid={`cross-stage-link-${sib.id}`}
+                      >
+                        <Layers className="w-2.5 h-2.5 shrink-0" />
+                        <span className="truncate">Also in {meta.label}{previewLabel}</span>
+                      </button>
+                    );
+                  })}
+                  {otherStageSiblings.length > 3 && (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setHistoryModal(inquiry); }}
+                      className="px-1.5 py-0.5 rounded bg-indigo-50 text-[10px] text-indigo-700 font-medium"
+                    >
+                      +{otherStageSiblings.length - 3} more stages
+                    </button>
+                  )}
+                </div>
+              )}
+              {(inquiry.offering_requests || []).length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setHistoryModal(inquiry); }}
+                  className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 inline-flex items-center gap-1 w-fit font-medium hover:bg-emerald-100"
+                  data-testid={`offering-updates-badge-${inquiry.id}`}
+                >
+                  <Sparkles className="w-2.5 h-2.5" />
+                  {inquiry.offering_requests.length} Offering Requests Merged
+                </button>
+              )}
+            </div>
+          );
+        })()}
         {inquiry.is_upsell && (
           <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 inline-flex items-center gap-1 mt-0.5" data-testid={`upsell-badge-${inquiry.id}`}>
             <RefreshCcw className="w-3 h-3" /> Upsell / Repeat customer
@@ -6059,48 +6190,60 @@ ${FOOTER}</div></body></html>`
         </div>
       )}
 
-      {/* Selected Offerings */}
-      {inquiry.selected_offerings?.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-2">
-          {inquiry.selected_offerings.slice(0, 2).map((offeringId, idx) => {
-            const offering = offerings.find(o => o.id === offeringId);
-            return (
-              <span key={idx} className="px-1.5 py-0.5 bg-purple-100 rounded text-[10px] text-purple-700">
-                {offering ? offering.title : offeringId}
-              </span>
-            );
-          })}
-          {inquiry.selected_offerings.length > 2 && (
-            <span className="px-1.5 py-0.5 bg-purple-100 rounded text-[10px] text-purple-700">
-              +{inquiry.selected_offerings.length - 2}
-            </span>
-          )}
-        </div>
-      )}
-      
-      {/* Support Needed (from SchoolFunnel) */}
-      {inquiry.support_needed?.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-2">
-          {inquiry.support_needed.slice(0, 2).map((supportId, idx) => {
-            const offering = offerings.find(o => o.id === supportId);
-            return (
-              <span key={idx} className="px-1.5 py-0.5 bg-green-100 rounded text-[10px] text-green-700">
-                {offering ? offering.title : supportId}
-              </span>
-            );
-          })}
-        </div>
-      )}
+      {/* Unified Offerings (Selected Offerings + Support Needed + Programs) */}
+      {(() => {
+        const allItems = getCombinedInquiryOfferings(inquiry, offerings, SCHOOL_CRM_OFFERINGS);
+        const specificItems = allItems.filter((x) => x.kind !== 'program');
+        const programItems = allItems.filter((x) => x.kind === 'program');
+        const isExpanded = !!expandedOfferingCards[inquiry.id];
+        const visibleSpecific = isExpanded ? specificItems : specificItems.slice(0, 4);
+        const hiddenCount = specificItems.length - visibleSpecific.length;
 
-      {inquiry.programs_interested?.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-2">
-          {inquiry.programs_interested.slice(0, 3).map((p, idx) => (
-            <span key={idx} className="px-1.5 py-0.5 bg-[#1E3A5F]/10 rounded text-[10px] text-[#1E3A5F] capitalize">
-              {p}
-            </span>
-          ))}
-        </div>
-      )}
+        if (specificItems.length === 0 && programItems.length === 0) return null;
+
+        return (
+          <div className="space-y-1 mb-2" data-testid={`card-offerings-${inquiry.id}`}>
+            {specificItems.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {visibleSpecific.map((item, idx) => (
+                  <span
+                    key={`${item.kind}-${idx}-${item.raw}`}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                      item.kind === 'selected'
+                        ? 'bg-purple-100 text-purple-700'
+                        : 'bg-green-100 text-green-700'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                ))}
+                {(hiddenCount > 0 || isExpanded) && specificItems.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpandedOfferingCards((prev) => ({ ...prev, [inquiry.id]: !isExpanded }));
+                    }}
+                    className="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] text-slate-700 font-semibold"
+                    data-testid={`toggle-offerings-${inquiry.id}`}
+                  >
+                    {isExpanded ? 'Show less' : `+${hiddenCount} more`}
+                  </button>
+                )}
+              </div>
+            )}
+            {programItems.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {programItems.slice(0, 4).map((p, idx) => (
+                  <span key={`prog-${idx}-${p.raw}`} className="px-1.5 py-0.5 bg-[#1E3A5F]/10 rounded text-[10px] text-[#1E3A5F] capitalize">
+                    {p.label}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Notes & Comments synced outside on card */}
       {(inquiry.notes || inquiry.comments?.length > 0) && (
@@ -6520,6 +6663,15 @@ ${FOOTER}</div></body></html>`
               Edit Proposal
             </button>
             <button
+              onClick={() => openAddNewOfferingModal(inquiry)}
+              className="text-xs px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center gap-1 font-medium"
+              title="Add new offering to this school"
+              data-testid={`add-offering-${inquiry.id}`}
+            >
+              <Plus className="w-3 h-3" />
+              Add Offering
+            </button>
+            <button
               onClick={() => handleMeetingDone(inquiry)}
               className="text-xs px-2.5 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-600 text-white flex items-center gap-1 font-medium"
               data-testid={`meeting-done-${inquiry.id}`}
@@ -6579,6 +6731,15 @@ ${FOOTER}</div></body></html>`
             >
               <Edit className="w-3 h-3" />
               Edit Proposal
+            </button>
+            <button
+              onClick={() => openAddNewOfferingModal(inquiry)}
+              className="text-xs px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center gap-1 font-medium"
+              title="Add new offering to this school"
+              data-testid={`add-offering-${inquiry.id}`}
+            >
+              <Plus className="w-3 h-3" />
+              Add Offering
             </button>
             <button
               onClick={() => openConversionModal(inquiry)}
@@ -7793,39 +7954,110 @@ ${FOOTER}</div></body></html>`
                     </div>
                   )}
 
-                  {/* Selected Offerings / Support Needed */}
+                  {/* Selected Offerings */}
                   {viewInquiry.selected_offerings?.length > 0 && (
                     <div className="bg-purple-50 rounded-lg p-3">
-                      <p className="text-xs text-purple-500 mb-2">Selected Offerings / Support Needed</p>
+                      <p className="text-xs text-purple-600 font-medium mb-2">Selected Offerings ({viewInquiry.selected_offerings.length})</p>
                       <div className="flex flex-wrap gap-1">
-                        {viewInquiry.selected_offerings.map((offeringId, idx) => {
-                          const offering = offerings.find(o => o.id === offeringId);
-                          return (
-                            <span key={idx} className="px-2 py-1 bg-purple-100 rounded text-xs text-purple-700 font-medium">
-                              {offering ? offering.title : offeringId}
-                            </span>
-                          );
-                        })}
+                        {viewInquiry.selected_offerings.map((offeringId, idx) => (
+                          <span key={idx} className="px-2 py-1 bg-purple-100 rounded text-xs text-purple-700 font-medium">
+                            {resolveOfferingTitle(offeringId, offerings, SCHOOL_CRM_OFFERINGS)}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   )}
-                  
+
                   {/* Support Needed (from SchoolFunnel) */}
                   {viewInquiry.support_needed?.length > 0 && (
                     <div className="bg-green-50 rounded-lg p-3">
-                      <p className="text-xs text-green-600 mb-2">Support Needed</p>
+                      <p className="text-xs text-green-600 font-medium mb-2">Website Offerings / Support Needed ({viewInquiry.support_needed.length})</p>
                       <div className="flex flex-wrap gap-1">
-                        {viewInquiry.support_needed.map((supportId, idx) => {
-                          const offering = offerings.find(o => o.id === supportId);
-                          return (
-                            <span key={idx} className="px-2 py-1 bg-green-100 rounded text-xs text-green-700 font-medium">
-                              {offering ? offering.title : supportId}
-                            </span>
-                          );
-                        })}
+                        {viewInquiry.support_needed.map((supportId, idx) => (
+                          <span key={idx} className="px-2 py-1 bg-green-100 rounded text-xs text-green-700 font-medium">
+                            {resolveOfferingTitle(supportId, offerings, SCHOOL_CRM_OFFERINGS)}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   )}
+
+                  {/* Offering Requests History & Sibling Stages */}
+                  {(() => {
+                    const { sameStageSiblings, otherStageSiblings } = getSiblingGroups(viewInquiry, inquiries);
+                    const reqs = viewInquiry.offering_requests || [];
+                    if (reqs.length === 0 && sameStageSiblings.length === 0 && otherStageSiblings.length === 0) return null;
+                    return (
+                      <div className="bg-indigo-50/70 border border-indigo-200 rounded-lg p-3 space-y-2.5" data-testid="view-inquiry-offering-tracker">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-indigo-900">School Offerings &amp; Stage Activity</p>
+                          <button
+                            type="button"
+                            onClick={() => { const cur = viewInquiry; setViewInquiry(null); openAddNewOfferingModal(cur); }}
+                            className="text-xs px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white font-medium"
+                          >
+                            + Add Offering
+                          </button>
+                        </div>
+                        {sameStageSiblings.length > 0 && (
+                          <div className="bg-amber-50 border border-amber-300 rounded p-2 flex items-center justify-between gap-2 text-xs text-amber-900">
+                            <span>Duplicate lead(s) in this same stage: <strong>{sameStageSiblings.length}</strong></span>
+                            <button
+                              type="button"
+                              onClick={() => handleMergeDuplicateInquiries(viewInquiry, sameStageSiblings)}
+                              className="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold"
+                            >
+                              Merge into This Card
+                            </button>
+                          </div>
+                        )}
+                        {otherStageSiblings.length > 0 && (
+                          <div className="space-y-1">
+                            <p className="text-[11px] font-medium text-indigo-700">Other Stages for This School:</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {otherStageSiblings.map((sib) => {
+                                const meta = SCHOOL_STAGE_META[sib.status] || { label: sib.status, tab: sib.status };
+                                const labels = getCombinedInquiryOfferings(sib, offerings, SCHOOL_CRM_OFFERINGS).filter((x) => x.kind !== 'program').map((x) => x.label);
+                                return (
+                                  <button
+                                    key={sib.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setViewInquiry(null);
+                                      setActiveTab('leads');
+                                      setActiveSection(meta.tab || sib.status);
+                                      setSearchQuery(sib.school_name || viewInquiry.school_name || '');
+                                    }}
+                                    className="text-left px-2 py-1 rounded bg-white border border-indigo-200 hover:bg-indigo-100 text-[11px] text-indigo-900"
+                                  >
+                                    <strong>{meta.label}</strong>: {labels.join(', ') || 'No offering listed'} →
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                        {reqs.length > 0 && (
+                          <div className="space-y-1">
+                            <p className="text-[11px] font-medium text-indigo-700">Offering Request Timeline ({reqs.length}):</p>
+                            {reqs.map((r, rIdx) => {
+                              const labels = [...(r.offerings || []), ...(r.support_needed || [])].map((id) => resolveOfferingTitle(id, offerings, SCHOOL_CRM_OFFERINGS));
+                              return (
+                                <div key={r.id || rIdx} className="bg-white rounded p-2 border border-indigo-100 text-xs">
+                                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                                    <span>#{rIdx + 1} · {r.source || 'website'}</span>
+                                    <span>{r.requested_at ? format(new Date(r.requested_at), 'dd MMM yyyy · h:mm a') : '—'}</span>
+                                  </div>
+                                  <div className="font-medium text-slate-800 mt-0.5">{labels.join(', ') || (r.programs_interested || []).join(', ') || 'Inquiry'}</div>
+                                  {r.notes && <div className="text-[11px] text-slate-500 mt-0.5">{r.notes}</div>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {viewInquiry.meeting_date && (
                     <div className="bg-blue-50 rounded-lg p-3">
@@ -17369,47 +17601,153 @@ ${FOOTER}</div></body></html>`
         onLinked={() => fetchInquiries()}
       />
 
-      {/* Inquiry History Modal — timeline of all inquiries for a given school */}
+      {/* Unified School Stages & Offerings History Modal */}
       <Dialog open={!!historyModal} onOpenChange={(open) => !open && setHistoryModal(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col" data-testid="history-modal">
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col" data-testid="history-modal">
           {historyModal && (() => {
             const anchor = historyModal;
-            const siblings = inquiries.filter(x =>
-              (x.phone && anchor.phone && x.phone === anchor.phone) ||
-              (x.school_name && anchor.school_name && x.school_name.trim().toLowerCase() === anchor.school_name.trim().toLowerCase())
-            ).sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+            const { sameStageSiblings, allRelated } = getSiblingGroups(anchor, inquiries);
+            const sortedStages = [...allRelated];
+
             return (
               <>
                 <DialogHeader>
-                  <DialogTitle>Inquiry History · {anchor.school_name}</DialogTitle>
-                  <p className="text-xs text-slate-500 mt-1">{siblings.length} inquiries linked by phone / school name</p>
+                  <DialogTitle className="flex items-center justify-between gap-2 pr-6">
+                    <span>All Offerings &amp; Stages · {anchor.school_name}</span>
+                    <button
+                      type="button"
+                      onClick={() => { setHistoryModal(null); openAddNewOfferingModal(anchor); }}
+                      className="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+                      data-testid="history-add-offering-btn"
+                    >
+                      + Add Offering
+                    </button>
+                  </DialogTitle>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {sortedStages.length} stage record(s) linked by phone ({anchor.phone || '—'}) / school name
+                  </p>
                 </DialogHeader>
-                <div className="overflow-y-auto pr-2 space-y-2">
-                  {siblings.map((s, idx) => {
-                    const section = STATUS_SECTIONS.find(x => x.value === s.status);
+
+                {sameStageSiblings.length > 0 && (
+                  <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 flex items-center justify-between gap-3 text-xs text-amber-900">
+                    <span>
+                      <strong>{sameStageSiblings.length + 1} records</strong> found on the <strong>same stage</strong> ({(SCHOOL_STAGE_META[anchor.status]?.label || anchor.status)}). Consolidate them into one clean card without losing any offerings or notes.
+                    </span>
+                    <button
+                      type="button"
+                      disabled={mergingInquiryId === anchor.id}
+                      onClick={() => handleMergeDuplicateInquiries(anchor, sameStageSiblings)}
+                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 disabled:opacity-50"
+                      data-testid="history-merge-same-stage-btn"
+                    >
+                      {mergingInquiryId === anchor.id ? 'Merging...' : 'Merge Same-Stage'}
+                    </button>
+                  </div>
+                )}
+
+                <div className="overflow-y-auto pr-2 space-y-3">
+                  {sortedStages.map((s, idx) => {
+                    const meta = SCHOOL_STAGE_META[s.status] || { label: s.status, color: 'bg-slate-600', tab: s.status };
+                    const combinedOfferings = getCombinedInquiryOfferings(s, offerings, SCHOOL_CRM_OFFERINGS);
+                    const specificItems = combinedOfferings.filter((x) => x.kind !== 'program');
+                    const programItems = combinedOfferings.filter((x) => x.kind === 'program');
+                    const reqHistory = s.offering_requests || [];
+                    const isSameStageAsAnchor = s.id !== anchor.id && (SCHOOL_STAGE_META[s.status]?.tab || s.status) === (SCHOOL_STAGE_META[anchor.status]?.tab || anchor.status);
+
                     return (
                       <div
                         key={s.id}
-                        className={`border rounded-lg p-3 ${s.id === anchor.id ? 'border-blue-400 bg-blue-50/60' : 'border-slate-200'}`}
+                        className={`border rounded-xl p-3.5 space-y-2 ${s.id === anchor.id ? 'border-blue-400 bg-blue-50/40' : 'border-slate-200 bg-white'}`}
+                        data-testid={`history-item-${s.id}`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-xs text-slate-400">#{idx + 1} • {s.created_at ? format(new Date(s.created_at), 'dd MMM yyyy · h:mm a') : '—'}</p>
-                            <p className="font-medium text-slate-800 mt-0.5">
-                              {s.is_upsell ? '🔁 Upsell · ' : ''}
-                              {(s.selected_offerings && s.selected_offerings.length > 0)
-                                ? s.selected_offerings.slice(0, 3).map(id => (offerings.find(o => (o.id || o.name) === id)?.name || id)).join(', ')
-                                : (s.notes ? s.notes.split('\n')[0].slice(0, 70) : 'No offering specified')}
-                            </p>
-                            <div className="flex flex-wrap gap-2 mt-1 text-xs text-slate-600">
-                              {s.quoted_price && <span>Quoted: ₹{Number(s.quoted_price).toLocaleString()}</span>}
-                              {s.conversion_amount && <span>Converted: ₹{Number(s.conversion_amount).toLocaleString()}</span>}
-                              {s.assigned_to_name && <span>• {s.assigned_to_name}</span>}
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-semibold text-slate-800">{s.school_name}</span>
+                              <span className="text-[11px] text-slate-400">#{idx + 1} · {s.created_at ? format(new Date(s.created_at), 'dd MMM yyyy · h:mm a') : '—'}</span>
+                              {s.is_upsell && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Upsell</span>
+                              )}
                             </div>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              {s.contact_name} · {s.phone} {s.location ? `· ${s.location}` : ''}
+                            </p>
                           </div>
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${section?.color || 'bg-slate-100'} text-white uppercase whitespace-nowrap`}>
-                            {section?.label || s.status}
-                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${meta.color} text-white uppercase whitespace-nowrap`}>
+                              {meta.label}
+                            </span>
+                            {s.id !== anchor.id && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setHistoryModal(null);
+                                  setActiveTab('leads');
+                                  setActiveSection(meta.tab || s.status);
+                                  setSearchQuery(s.school_name || '');
+                                }}
+                                className="text-[11px] px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium"
+                              >
+                                Open Stage →
+                              </button>
+                            )}
+                            {isSameStageAsAnchor && (
+                              <button
+                                type="button"
+                                onClick={() => handleMergeDuplicateInquiries(anchor, [s])}
+                                className="text-[11px] px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-700 text-white font-medium"
+                              >
+                                Merge into Current
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1">
+                          {specificItems.length > 0 ? specificItems.map((item, i) => (
+                            <span
+                              key={i}
+                              className={`px-2 py-0.5 rounded text-[11px] font-medium ${
+                                item.kind === 'selected' ? 'bg-purple-100 text-purple-800' : 'bg-green-100 text-green-800'
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          )) : (
+                            <span className="text-xs text-slate-400 italic">No specific offering selected</span>
+                          )}
+                          {programItems.map((p, i) => (
+                            <span key={`p-${i}`} className="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-700 capitalize">
+                              {p.label}
+                            </span>
+                          ))}
+                        </div>
+
+                        {reqHistory.length > 1 && (
+                          <div className="bg-slate-50 rounded-lg p-2 space-y-1 border border-slate-200/80">
+                            <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Offering Updates ({reqHistory.length})</p>
+                            {reqHistory.map((req, rIdx) => {
+                              const rLabels = [...(req.offerings || []), ...(req.support_needed || [])].map((id) => resolveOfferingTitle(id, offerings, SCHOOL_CRM_OFFERINGS));
+                              return (
+                                <div key={req.id || rIdx} className="text-[11px] text-slate-700 flex items-center justify-between gap-2">
+                                  <span className="truncate">• {rLabels.join(', ') || (req.programs_interested || []).join(', ') || 'Request'}</span>
+                                  <span className="text-[10px] text-slate-400 shrink-0">
+                                    {req.requested_at ? format(new Date(req.requested_at), 'dd MMM') : ''}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap gap-3 text-xs text-slate-600">
+                          {s.quoted_price && <span>Quoted: ₹{Number(s.quoted_price).toLocaleString()}</span>}
+                          {(s.conversion_amount || s.onboarding_data?.total_amount) && (
+                            <span className="text-green-700 font-medium">
+                              Deal: ₹{Number(s.conversion_amount || s.onboarding_data?.total_amount).toLocaleString()}
+                            </span>
+                          )}
+                          {s.assigned_to_name && <span>Assignee: {s.assigned_to_name}</span>}
                         </div>
                       </div>
                     );
@@ -17418,6 +17756,163 @@ ${FOOTER}</div></body></html>`
                 <div className="flex justify-end pt-2 border-t">
                   <Button variant="outline" onClick={() => setHistoryModal(null)}>Close</Button>
                 </div>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
+
+      {/* Manage / Add New Offering Modal (Same Stage or New Stage Lead) */}
+      <Dialog open={!!showAddOfferingModal} onOpenChange={(open) => !open && setShowAddOfferingModal(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col" data-testid="add-offering-modal">
+          {showAddOfferingModal && (() => {
+            const target = showAddOfferingModal;
+            const curMeta = SCHOOL_STAGE_META[target.status] || { label: target.status };
+            const currentItems = getCombinedInquiryOfferings(target, offerings, SCHOOL_CRM_OFFERINGS).filter((x) => x.kind !== 'program');
+            const { otherStageSiblings } = getSiblingGroups(target, inquiries);
+            const isNewStage = (target.status || 'new') === 'new';
+
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Add / Manage Offerings · {target.school_name}</DialogTitle>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Current stage: <strong>{curMeta.label}</strong> · Select newly requested offerings below
+                  </p>
+                </DialogHeader>
+
+                <form onSubmit={handleAddOfferingSubmit} className="space-y-4 overflow-y-auto pr-1 flex-1">
+                  {currentItems.length > 0 && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                      <p className="text-[11px] font-semibold text-slate-600 mb-1.5">Already Selected on This Card:</p>
+                      <div className="flex flex-wrap gap-1">
+                        {currentItems.map((it, i) => (
+                          <span key={i} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">
+                            {it.label}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {otherStageSiblings.length > 0 && (
+                    <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                      <p className="text-[11px] font-semibold text-indigo-800 mb-1">Offerings Already Active on Other Stages:</p>
+                      <div className="space-y-1">
+                        {otherStageSiblings.map((sib) => {
+                          const sMeta = SCHOOL_STAGE_META[sib.status] || { label: sib.status };
+                          const sItems = getCombinedInquiryOfferings(sib, offerings, SCHOOL_CRM_OFFERINGS).filter((x) => x.kind !== 'program');
+                          return (
+                            <div key={sib.id} className="text-xs text-indigo-900">
+                              <strong>{sMeta.label}:</strong> {sItems.map((x) => x.label).join(', ') || 'No offering listed'}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                      Select New Offerings {addOfferingState.selected_offerings.length > 0 && `(${addOfferingState.selected_offerings.length})`}
+                    </label>
+                    <OfferingsMultiSelector
+                      selected={addOfferingState.selected_offerings}
+                      onChange={(nextList) => setAddOfferingState((prev) => ({ ...prev, selected_offerings: nextList }))}
+                      maxHeightClass="max-h-[220px]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">Or Enter Custom Offering (optional)</label>
+                    <Input
+                      placeholder="e.g. Robotics Competition Prep / Summer Camp"
+                      value={addOfferingState.custom_offering}
+                      onChange={(e) => setAddOfferingState((prev) => ({ ...prev, custom_offering: e.target.value }))}
+                      data-testid="add-offering-custom-input"
+                    />
+                  </div>
+
+                  {!isNewStage && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+                      <p className="text-xs font-semibold text-slate-700">Where should this new offering be managed?</p>
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        <label
+                          className={`flex items-start gap-2 p-2.5 rounded-lg border cursor-pointer text-xs ${
+                            addOfferingState.mode === 'same_stage' ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="add_offering_mode"
+                            checked={addOfferingState.mode === 'same_stage'}
+                            onChange={() => setAddOfferingState((prev) => ({ ...prev, mode: 'same_stage' }))}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <strong className="block text-slate-800">Add to Current Stage ({curMeta.label})</strong>
+                            <span className="text-slate-500">Appends offering onto this school card cleanly</span>
+                          </span>
+                        </label>
+                        <label
+                          className={`flex items-start gap-2 p-2.5 rounded-lg border cursor-pointer text-xs ${
+                            addOfferingState.mode === 'new_lead' ? 'border-amber-600 bg-amber-50' : 'border-slate-200 bg-white'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="add_offering_mode"
+                            checked={addOfferingState.mode === 'new_lead'}
+                            onChange={() => setAddOfferingState((prev) => ({ ...prev, mode: 'new_lead' }))}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <strong className="block text-slate-800">Track Separately in New Leads</strong>
+                            <span className="text-slate-500">Creates linked Upsell card without touching existing stage</span>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Quoted Price (₹, optional)</label>
+                      <Input
+                        type="number"
+                        placeholder="e.g. 150000"
+                        value={addOfferingState.quoted_price}
+                        onChange={(e) => setAddOfferingState((prev) => ({ ...prev, quoted_price: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Notes (optional)</label>
+                      <Input
+                        placeholder="Context about new offering request..."
+                        value={addOfferingState.notes}
+                        onChange={(e) => setAddOfferingState((prev) => ({ ...prev, notes: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2 border-t">
+                    <Button type="button" variant="outline" onClick={() => setShowAddOfferingModal(null)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={addOfferingState.submitting}
+                      className="bg-[#1E3A5F] hover:bg-[#152a45] text-white"
+                      data-testid="submit-add-offering-btn"
+                    >
+                      {addOfferingState.submitting
+                        ? 'Saving...'
+                        : (addOfferingState.mode === 'new_lead' && !isNewStage
+                            ? 'Create Linked Lead in New Leads'
+                            : 'Save Offering to Card')}
+                    </Button>
+                  </div>
+                </form>
               </>
             );
           })()}
