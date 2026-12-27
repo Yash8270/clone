@@ -9,6 +9,7 @@ import { ParentsFeedback } from '../components/home/ParentsFeedback';
 import { InsideClassroom, MediaLightbox } from '../components/home/InsideClassroom';
 import { STI, STI_BG, STI_LOGO, STI_YF_LOGO, STI_CONTACT, STI_DISPLAY_FONT } from '../components/sharkTankTheme';
 import { useUserAuth } from '../context/UserAuthContext';
+import { prefetchSchoolByPath, notifyRouteTransitionStart } from '../utils/schoolPrefetch';
 
 // ── Shared assets from Robotics Beginner (theme parity) ────────────────────
 const PARTNER_LOGOS  = Array.from({ length: 46 }, (_, i) => `/school-logos/${i + 1}.png`);
@@ -530,13 +531,15 @@ const LandingPage = () => {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {[
-                  { label: 'Pre-School',                           route: '/school/robotics/pre-school',   sub: 'Play + explore · Ages 3–5' },
+                  { label: 'STEM Pre-School',                      route: '/school/stem-preschool',                      sub: 'Play + explore · Ages 3–5 · Jr. KG & Sr. KG' },
                   { label: 'Robotics & AI Program for Schools',    route: '/school/robotics-ai-lab-for-schools-turnkey-solution/', sub: 'Grade 1–8 · Turnkey Robotics & AI Lab', highlight: true },
                   { label: 'Advance Robotics & AI Program',        route: '/school/advance-robotics-and-ai-curriculum-books-with-kits-for-grades-3-to-10', sub: 'Grades 3–10 · Motion, Sensors, IoT & AI' },
                   { label: 'ICSE — Group 3 Subject (9th & 10th)',  route: '/school/icse-robotics-and-ai-curriculum-books-with-practical-activity-kits-for-class-9th-and10th',      sub: 'Board-mapped elective' },
                 ].map(t => (
                   <button key={t.label}
-                    onClick={() => navigate(t.route)}
+                    onClick={() => { notifyRouteTransitionStart(); navigate(t.route); }}
+                    onTouchStart={() => prefetchSchoolByPath(t.route)}
+                    onFocus={() => prefetchSchoolByPath(t.route)}
                     data-testid={`school-robotics-${t.label.split(' ')[0].toLowerCase()}`}
                     style={{
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -547,7 +550,7 @@ const LandingPage = () => {
                       fontFamily: "'Nunito Sans', sans-serif", fontWeight: 700, fontSize: '0.95rem',
                       textAlign: 'left', transition: 'transform 0.15s',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateX(4px)'; }}
+                    onMouseEnter={e => { prefetchSchoolByPath(t.route); e.currentTarget.style.transform = 'translateX(4px)'; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'translateX(0)'; }}
                   >
                     <span>
@@ -576,7 +579,9 @@ const LandingPage = () => {
                   { label: 'CBSE — Computational Thinking & AI',   route: '/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8',         sub: 'CBSE Acad-15/2026 elective · Grades 3-8',            testid: 'school-cs-cbse-ct-ai' },
                 ].map(t => (
                   <button key={t.label}
-                    onClick={() => navigate(t.route)}
+                    onClick={() => { notifyRouteTransitionStart(); navigate(t.route); }}
+                    onTouchStart={() => prefetchSchoolByPath(t.route)}
+                    onFocus={() => prefetchSchoolByPath(t.route)}
                     data-testid={t.testid}
                     style={{
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -585,7 +590,7 @@ const LandingPage = () => {
                       fontFamily: "'Nunito Sans', sans-serif", fontWeight: 700, fontSize: '0.95rem',
                       textAlign: 'left', transition: 'transform 0.15s',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateX(4px)'; }}
+                    onMouseEnter={e => { prefetchSchoolByPath(t.route); e.currentTarget.style.transform = 'translateX(4px)'; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'translateX(0)'; }}
                   >
                     <span>
@@ -610,11 +615,14 @@ const LandingPage = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {[
                   { label: 'Composite Skill Lab (CSL)', route: '/school/composite-skill-lab-cbse-skill-education-grades-6-to-10', sub: 'CBSE Skill-75/2024 · Grades 6–10 (110 hrs/yr)', testid: 'school-csl' },
+                  { label: 'Atal Tinkering Lab (ATL) Servicing', route: '/school/atal-tinkering-lab-atl-servicing-curriculum-and-support', sub: 'Grades 6–12 · 11-Pillar Support & 168 Sessions', testid: 'school-atl' },
                   { label: 'After-School Robo Club', route: '/school/after-school-robo-club-robotics-ai-stem-learning-center', sub: 'Ages 3–16 · In-School Innovation & Revenue Hub', testid: 'school-after-school-club' },
                   { label: 'Entrepreneurship & Fin-Lit Bootcamp', route: '/school/entrepreneurship-and-financial-literacy-bootcamp-for-schools', sub: 'Ages 3–16 · Mock Banks, Markets & Pitches', testid: 'school-entrepreneurship-bootcamp' },
                 ].map(t => (
                   <button key={t.label}
-                    onClick={() => navigate(t.route)}
+                    onClick={() => { notifyRouteTransitionStart(); navigate(t.route); }}
+                    onTouchStart={() => prefetchSchoolByPath(t.route)}
+                    onFocus={() => prefetchSchoolByPath(t.route)}
                     data-testid={t.testid}
                     style={{
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -623,7 +631,7 @@ const LandingPage = () => {
                       fontFamily: "'Nunito Sans', sans-serif", fontWeight: 700, fontSize: '0.95rem',
                       textAlign: 'left', transition: 'transform 0.15s',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateX(4px)'; }}
+                    onMouseEnter={e => { prefetchSchoolByPath(t.route); e.currentTarget.style.transform = 'translateX(4px)'; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'translateX(0)'; }}
                   >
                     <span>

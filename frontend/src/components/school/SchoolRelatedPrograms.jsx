@@ -9,7 +9,9 @@
  *     need the Robotics kit, so we surface the other three programs as
  *     tap-and-go cards instead of forcing them back to the homepage.
  */
+import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { prefetchSchoolByPath } from '../../utils/schoolPrefetch';
 
 const ALL_PROGRAMS = {
   'cbse-ct-ai': {
@@ -75,6 +77,20 @@ const ALL_PROGRAMS = {
     body: 'Hands-on mock banks, simulations, product prototyping & startup pitches. Founded by Shark Tank prodigy.',
     color: '#D97706',
   },
+  'stem-preschool': {
+    href: '/school/stem-preschool',
+    title: 'STEM Preschool · Jr. KG & Sr. KG',
+    tag: 'Ages 3–5 · 100% Screen-Free STEAM',
+    body: '16 hands-on projects per grade across Science Experiments, Coding Bot, Paper Circuits & Lego Construction.',
+    color: '#EC4899',
+  },
+  'atal-tinkering-lab': {
+    href: '/school/atal-tinkering-lab-atl-servicing-curriculum-and-support',
+    title: 'Atal Tinkering Lab (ATL) Servicing',
+    tag: 'Grades 6–12 · 11-Pillar Support',
+    body: '7-year ATL curriculum (168 sessions), teacher hiring, 6-month replacement, quarterly RM audits & IIT Bombay prep.',
+    color: '#0284C7',
+  },
 };
 
 export default function SchoolRelatedPrograms({ current, theme = 'light', testid = 'school-related-programs' }) {
@@ -117,7 +133,7 @@ export default function SchoolRelatedPrograms({ current, theme = 'light', testid
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
           {items.map((it) => (
-            <a key={it.key} href={it.href} data-testid={`${testid}-card-${it.key}`}
+            <Link key={it.key} to={it.href} data-testid={`${testid}-card-${it.key}`}
               style={{
                 position: 'relative', display: 'block', textDecoration: 'none',
                 background: cardBg, border: cardBorder, borderRadius: 20,
@@ -126,10 +142,13 @@ export default function SchoolRelatedPrograms({ current, theme = 'light', testid
                 transition: 'transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease',
               }}
               onMouseEnter={(e) => {
+                prefetchSchoolByPath(it.href);
                 e.currentTarget.style.transform = 'translateY(-4px)';
                 e.currentTarget.style.boxShadow = isDark ? '0 22px 44px rgba(0,0,0,0.42)' : '0 18px 40px rgba(10,31,68,0.12)';
                 e.currentTarget.style.borderColor = it.color;
               }}
+              onTouchStart={() => prefetchSchoolByPath(it.href)}
+              onFocus={() => prefetchSchoolByPath(it.href)}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
                 e.currentTarget.style.boxShadow = isDark ? '0 12px 28px rgba(0,0,0,0.28)' : '0 8px 24px rgba(10,31,68,0.06)';
@@ -164,7 +183,7 @@ export default function SchoolRelatedPrograms({ current, theme = 'light', testid
               }}>
                 {it.body}
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

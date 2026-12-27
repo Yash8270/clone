@@ -43,6 +43,8 @@ const SPOT_CHECK_ROUTES = [
   '/summer-camp',
   '/workshops/fathers-day-robotics',
   '/future-skills',
+  '/school/stem-preschool',
+  '/school/atal-tinkering-lab-atl-servicing-curriculum-and-support',
 ];
 
 function readRouteHtml(routePath) {

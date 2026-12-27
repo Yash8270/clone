@@ -247,59 +247,73 @@
   </url>
   <!-- ICSE Future Skills · ICT + Coding + AI + Robotics · Classes 1-8 -->
   <url>
-    <loc>https://oll.co/school/cs/icse-future-skills-classes-1-to-8</loc>
-    <lastmod>2026-05-08</lastmod>
+    <loc>https://oll.co/school/icse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.93</priority>
   </url>
   <!-- CBSE Future Skills · ICT + Coding + AI + Robotics · Classes 1-8 -->
   <url>
-    <loc>https://oll.co/school/cs/cbse-future-skills-classes-1-to-8</loc>
-    <lastmod>2026-05-08</lastmod>
+    <loc>https://oll.co/school/cbse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.93</priority>
   </url>
   <!-- ICSE Robotics & AI Kits · Group 3 · Code 66 · Class 9 & 10 -->
   <url>
     <loc>https://oll.co/school/icse-robotics-and-ai-curriculum-books-with-practical-activity-kits-for-class-9th-and10th</loc>
-    <lastmod>2026-05-08</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <!-- Advance Robotics & AI Program · Grades 3-10 -->
   <url>
     <loc>https://oll.co/school/advance-robotics-and-ai-curriculum-books-with-kits-for-grades-3-to-10</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <!-- Composite Skill Lab (CSL) · CBSE Skill-75/2024 · Grades 6-10 -->
   <url>
     <loc>https://oll.co/school/composite-skill-lab-cbse-skill-education-grades-6-to-10</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <!-- After-School Robo Club · Robotics & AI Learning Center · Ages 3-16 -->
   <url>
     <loc>https://oll.co/school/after-school-robo-club-robotics-ai-stem-learning-center</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <!-- Financial Literacy & Entrepreneurship Bootcamp · Ages 3-16 -->
   <url>
     <loc>https://oll.co/school/entrepreneurship-and-financial-literacy-bootcamp-for-schools</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
-  <!-- Beginner Robotics · Grades 1-4 · CBSE / ICSE / State -->
+  <!-- Robotics Foundations / Turnkey AI & Robotics Lab · Grades 1-8 -->
   <url>
-    <loc>https://oll.co/school/robotics/beginner</loc>
-    <lastmod>2026-05-08</lastmod>
+    <loc>https://oll.co/school/robotics-ai-lab-for-schools-turnkey-solution/</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
+  </url>
+  <!-- STEM Preschool · Jr. KG & Sr. KG · Ages 3-5 -->
+  <url>
+    <loc>https://oll.co/school/stem-preschool</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.93</priority>
+  </url>
+  <!-- Atal Tinkering Lab (ATL) Servicing & Curriculum · Grades 6-12 -->
+  <url>
+    <loc>https://oll.co/school/atal-tinkering-lab-atl-servicing-curriculum-and-support</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
   </url>
 
   <!-- ═══════ TIER 6: Summer Camp SEO Subroutes ═════════════════════════ -->

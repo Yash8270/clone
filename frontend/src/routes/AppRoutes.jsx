@@ -1,8 +1,10 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import ScrollToTop from '../components/ScrollToTop';
+import RouteProgressBar from '../components/RouteProgressBar';
 import NoIndexMeta from '../components/NoIndexMeta';
 import { useAuth } from '../context/AuthContext';
+import { SCHOOL_LOADERS, prefetchAllSchoolRoutes } from '../utils/schoolPrefetch';
 
 // Loading Spinner Component
 export const PageLoader = () => (
@@ -111,17 +113,18 @@ const SocialMediaInternPage = lazy(() => import('../pages/SocialMediaInternPage'
 const SocialMediaInternApplyPage = lazy(() => import('../pages/SocialMediaInternApplyPage'));
 const SocialMediaInternSuccessPage = lazy(() => import('../pages/SocialMediaInternSuccessPage'));
 
-// School Program Landing Pages
-const RoboticsBeginnerLanding = lazy(() => import('../pages/school/RoboticsBeginnerLanding'));
-const RoboticsAdvanceLanding = lazy(() => import('../pages/school/RoboticsAdvanceLanding'));
-const RoboticsICSE910Landing = lazy(() => import('../pages/school/RoboticsICSE910Landing'));
-const StemPreschoolLanding = lazy(() => import('../pages/school/StemPreschoolLanding'));
-const CBSECTAILanding = lazy(() => import('../pages/school/CBSECTAILanding'));
-const FutureSkillsLanding = lazy(() => import('../pages/school/FutureSkillsLanding'));
-const CompositeSkillLabLanding = lazy(() => import('../pages/school/CompositeSkillLabLanding'));
-const AfterSchoolClubLanding = lazy(() => import('../pages/school/AfterSchoolClubLanding'));
-const EntrepreneurshipBootcampLanding = lazy(() => import('../pages/school/EntrepreneurshipBootcampLanding'));
-const FranchiseLandingPage = lazy(() => import('../pages/franchise/FranchiseLandingPage'));
+// School Program Landing Pages (wired to shared prefetcher for 0ms navigation)
+const RoboticsBeginnerLanding = lazy(SCHOOL_LOADERS.roboticsBeginner);
+const RoboticsAdvanceLanding = lazy(SCHOOL_LOADERS.roboticsAdvance);
+const RoboticsICSE910Landing = lazy(SCHOOL_LOADERS.roboticsICSE910);
+const StemPreschoolLanding = lazy(SCHOOL_LOADERS.stemPreschool);
+const CBSECTAILanding = lazy(SCHOOL_LOADERS.cbseCTAI);
+const FutureSkillsLanding = lazy(SCHOOL_LOADERS.futureSkills);
+const CompositeSkillLabLanding = lazy(SCHOOL_LOADERS.compositeSkillLab);
+const AfterSchoolClubLanding = lazy(SCHOOL_LOADERS.afterSchoolClub);
+const EntrepreneurshipBootcampLanding = lazy(SCHOOL_LOADERS.entrepreneurship);
+const AtalTinkeringLabLanding = lazy(SCHOOL_LOADERS.atalTinkeringLab);
+const FranchiseLandingPage = lazy(SCHOOL_LOADERS.franchise);
 
 // Admin Pages
 const AdminLogin = lazy(() => import('../pages/admin/AdminLogin'));
@@ -331,8 +334,14 @@ const FranchiseCRMRoute = ({ children }) => {
 };
 
 export const AppRoutes = () => {
+  useEffect(() => {
+    const t = setTimeout(prefetchAllSchoolRoutes, 250);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <>
+      <RouteProgressBar />
       <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
@@ -550,7 +559,13 @@ export const AppRoutes = () => {
           <Route path="/school/cbse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8" element={<FutureSkillsLanding board="CBSE" />} />
           <Route path="/school/icse-ict-robotics-ai-and-coding-curriculum-with-practical-activity-books-for-class-1-to-8" element={<FutureSkillsLanding board="ICSE" />} />
           <Route path="/school/stem-preschool" element={<StemPreschoolLanding />} />
+          <Route path="/school/stem-preschool/" element={<StemPreschoolLanding />} />
           <Route path="/school/preschool/stem-jr-sr-kg" element={<StemPreschoolLanding />} />
+          <Route path="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" element={<AtalTinkeringLabLanding />} />
+          <Route path="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support/" element={<AtalTinkeringLabLanding />} />
+          <Route path="/school/atal-tinkering-lab" element={<Navigate to="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" replace />} />
+          <Route path="/school/atl-servicing" element={<Navigate to="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" replace />} />
+          <Route path="/school/atl" element={<Navigate to="/school/atal-tinkering-lab-atl-servicing-curriculum-and-support" replace />} />
           <Route path="/school/cs/computational-thinking-and-ai-classes-3-to-8" element={<Navigate to="/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8" replace />} />
           <Route path="/school/cs/cbse-computational-thinking-ai-books-activities-for-classes-3-to-8" element={<CBSECTAILanding />} />
           <Route path="/admin/schools/onboarding-tracker" element={<ProtectedRoute permission="schools"><AdminOnboardingTracker /></ProtectedRoute>} />
